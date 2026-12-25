@@ -4,4 +4,7 @@
 require "shiori"
 require "shiori/cli"
 
+# Show progress immediately when the output goes to a pipe or a file.
+$stdout.sync = true
+
 exit Shiori::CLI.new.run(ARGV)

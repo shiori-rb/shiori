@@ -6,6 +6,9 @@ AllCops:
     - "examples/**/*"
     - "vendor/**/*"
 
+Metrics/AbcSize:
+  Max: 22
+
 Metrics/BlockLength:
   Exclude:
     - "spec/**/*"
@@ -13,6 +16,9 @@ Metrics/BlockLength:
 
 Metrics/MethodLength:
   Max: 15
+
+Metrics/ParameterLists:
+  CountKeywordArgs: false
 
 Style/Documentation:
   Enabled: false

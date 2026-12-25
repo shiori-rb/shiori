@@ -12,7 +12,7 @@ module Shiori
     MARKDOWN = {
       # Site files are trusted, so HTML embedded in Markdown is kept.
       render: { unsafe: true },
-      extension: { autolink: true, footnotes: true, header_ids: "", strikethrough: true, table: true, tasklist: true }
+      extension: { autolink: true, footnotes: true, strikethrough: true, table: true, tasklist: true }
     }.freeze
 
     attr_reader :source, :kind, :title, :date, :slug, :description

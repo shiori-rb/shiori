@@ -1,0 +1,40 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --font-serif: Fraunces, "Iowan Old Style", Palatino, Georgia, serif;
+  --color-paper: #f6f2e9;
+  --color-ink: #252422;
+  --color-stone: #6b645a;
+  --color-stone-light: #b0a89b;
+  --color-ruby: #a42639;
+  --color-ruby-light: #e8788c;
+  --color-sand: #eae3d5;
+  --color-ink-light: #32302d;
+}
+
+@utility prose {
+  --tw-prose-body: var(--color-ink);
+  --tw-prose-headings: var(--color-ink);
+  --tw-prose-links: var(--color-ruby);
+  --tw-prose-bold: var(--color-ink);
+  --tw-prose-counters: var(--color-stone);
+  --tw-prose-bullets: var(--color-stone);
+  --tw-prose-quotes: var(--color-ink);
+  --tw-prose-quote-borders: var(--color-ruby);
+  --tw-prose-code: var(--color-ink);
+  --tw-prose-pre-code: var(--color-paper);
+  --tw-prose-pre-bg: var(--color-ink);
+
+  --tw-prose-invert-body: var(--color-paper);
+  --tw-prose-invert-headings: var(--color-paper);
+  --tw-prose-invert-links: var(--color-ruby-light);
+  --tw-prose-invert-bold: var(--color-paper);
+  --tw-prose-invert-counters: var(--color-stone-light);
+  --tw-prose-invert-bullets: var(--color-stone-light);
+  --tw-prose-invert-quotes: var(--color-paper);
+  --tw-prose-invert-quote-borders: var(--color-ruby-light);
+  --tw-prose-invert-code: var(--color-paper);
+  --tw-prose-invert-pre-code: var(--color-paper);
+  --tw-prose-invert-pre-bg: var(--color-ink-light);
+}

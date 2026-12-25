@@ -9,7 +9,7 @@ RSpec.describe Shiori::Build do
       "layouts/application.html.erb" => "<title><%= title || site.title %></title><%= content %>",
       "layouts/post.html.erb" => '<article class="prose text-teal-600"><%= post.html %></article>',
       "layouts/page.html.erb" => "<main><%= page.html %></main>",
-      "layouts/home.html.erb" => '<% site.posts.each do |post| %><a href="<%= post.url %>"><%= post.title %></a><% end %>',
+      "layouts/home.html.erb" => '<% site.posts.each do |p| %><a href="<%= p.url %>"><%= p.title %></a><% end %>',
       "content/posts/first.md" => "---\ntitle: First <1>\ndate: 2026-01-01\n---\n**Hello**\n",
       "content/posts/second.md" => "---\ntitle: Second\ndate: 2026-02-01\n---\nHi\n",
       "content/pages/about.md" => "---\ntitle: About\n---\nMe\n"

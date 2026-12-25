@@ -9,7 +9,7 @@ RSpec.describe Shiori::Document do
     post = document("title: Hello\ndate: 2026-12-25", "## Usage\n\n<b>ok</b>\n\n| a |\n|---|\n| 1 |\n")
 
     expect(post).to have_attributes(title: "Hello", date: Date.new(2026, 12, 25), url: "/hello/", draft?: false)
-    expect(post.html.to_s).to include('id="usage"', "<b>ok</b>", "<table>")
+    expect(post.html.to_s).to include("<h2>Usage</h2>", "<b>ok</b>", "<table>")
   end
 
   it "keeps horizontal rules in the body" do

@@ -1,0 +1,9 @@
+site:
+  title: My Website
+  description: Notes and articles
+
+languages:
+  default: en
+
+build:
+  destination: dist
