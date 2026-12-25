@@ -1,0 +1,66 @@
+# frozen_string_literal: true
+
+require "rack/mime"
+require "rack/utils"
+
+module Shiori
+  # A Rack app that serves the built site the way a static host would.
+  class StaticApp
+    HEADERS = { "cache-control" => "no-store", "x-content-type-options" => "nosniff" }.freeze
+    TEXT = %r{\Atext/|javascript|json|xml}
+
+    # The latest Output, or nil before the first one exists.
+    attr_accessor :output
+
+    # Shown while there is no version of the site to serve.
+    attr_accessor :failure
+
+    def call(env)
+      method = env["REQUEST_METHOD"]
+      return respond(405, "Method not allowed", "allow" => "GET, HEAD") unless %w[GET HEAD].include?(method)
+
+      # Files are read whole, inside the lock, so a build cannot swap them midway.
+      status, headers, body = output ? output.reading { answer(env["PATH_INFO"]) } : unavailable
+      [status, headers, method == "HEAD" ? [] : body]
+    end
+
+    private
+
+    def answer(path_info)
+      return unavailable unless output.path.directory?
+
+      path = Rack::Utils.unescape_path(path_info)
+      return missing unless safe?(path)
+
+      target = output.path.join(path.sub(%r{\A/+}, ""))
+      return redirect(path) if target.directory? && !path.end_with?("/")
+
+      target = target.join("index.html") if path.end_with?("/")
+      target.file? ? serve(200, target) : missing
+    end
+
+    def safe?(path) = path.valid_encoding? && !path.include?("\0") && !path.split("/").include?("..")
+
+    def redirect(path)
+      location = "/#{Rack::Utils.escape_path(path.sub(%r{\A/+}, ''))}/"
+      respond(302, "Moved to #{location}", "location" => location)
+    end
+
+    def missing
+      custom = output.path.join("404.html")
+      custom.file? ? serve(404, custom) : respond(404, "Not found")
+    end
+
+    def unavailable = respond(503, failure || "The site has not been built yet")
+
+    def serve(status, file)
+      type = Rack::Mime.mime_type(file.extname.downcase, "application/octet-stream")
+      type += "; charset=utf-8" if TEXT.match?(type)
+      [status, HEADERS.merge("content-type" => type), [file.binread]]
+    end
+
+    def respond(status, text, headers = {})
+      [status, HEADERS.merge("content-type" => "text/plain; charset=utf-8", **headers), ["#{text}\n"]]
+    end
+  end
+end
