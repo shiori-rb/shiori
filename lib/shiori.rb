@@ -6,3 +6,10 @@ module Shiori
   # A problem the site author can fix. The CLI prints its message without a backtrace.
   class Error < StandardError; end
 end
+
+require_relative "shiori/safe_html"
+require_relative "shiori/source_file"
+require_relative "shiori/config"
+require_relative "shiori/document"
+require_relative "shiori/site"
+require_relative "shiori/template"

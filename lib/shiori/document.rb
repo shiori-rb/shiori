@@ -1,0 +1,81 @@
+# frozen_string_literal: true
+
+require "commonmarker"
+require "date"
+require "yaml"
+
+module Shiori
+  # One Markdown file: a post or a page.
+  class Document
+    FRONT_MATTER = /\A---[ \t]*\r?\n(?<yaml>.*?)^---[ \t]*(?:\r?\n|\z)/m
+    SLUG = /\A[a-z0-9][a-z0-9._-]*\z/i
+    MARKDOWN = {
+      # Site files are trusted, so HTML embedded in Markdown is kept.
+      render: { unsafe: true },
+      extension: { autolink: true, footnotes: true, header_ids: "", strikethrough: true, table: true, tasklist: true }
+    }.freeze
+
+    attr_reader :source, :kind, :title, :date, :slug, :description
+
+    def self.load(root, source, kind)
+      new(source:, kind:, text: SourceFile.read(root.join(source), source))
+    end
+
+    def initialize(source:, kind:, text:)
+      @source = source
+      @kind = kind
+      front_matter, @body = split(text)
+      assign(front_matter)
+    end
+
+    def draft? = @draft
+    def post? = kind == :post
+
+    # The page named "index" is the home page.
+    def url = !post? && slug == "index" ? "/" : "/#{slug}/"
+
+    def html
+      @html ||= SafeHTML.new(Commonmarker.to_html(@body, options: MARKDOWN, plugins: { syntax_highlighter: nil }))
+    end
+
+    private
+
+    def split(text)
+      match = FRONT_MATTER.match(text) or fail_with("front matter between --- lines is required")
+      data = YAML.safe_load(match[:yaml], permitted_classes: [Date])
+      fail_with("front matter must be a mapping") unless data.is_a?(Hash)
+      [data, match.post_match]
+    rescue Psych::DisallowedClass => e
+      # YAML turns a date with a time into a Time in the machine's time zone.
+      fail_with(e.message.include?("Time") ? "dates must use YYYY-MM-DD, without a time" : e.message)
+    rescue Psych::Exception => e
+      fail_with(e.message)
+    end
+
+    def assign(data)
+      @title = data["title"].to_s.strip
+      @description = data["description"]
+      @slug = (data["slug"] || File.basename(source, ".md")).to_s
+      @date = parse_date(data["date"])
+      @draft = data.fetch("draft", false)
+      validate
+    end
+
+    def validate
+      fail_with("title is required") if title.empty?
+      fail_with("date is required") if post? && date.nil?
+      fail_with("invalid slug #{slug.inspect}; use letters, digits, '-', '_', and '.'") unless SLUG.match?(slug)
+      fail_with("draft must be true or false") unless [true, false].include?(@draft)
+    end
+
+    def parse_date(value)
+      return value if value.nil? || value.is_a?(Date)
+
+      Date.strptime(value.to_s, "%Y-%m-%d")
+    rescue Date::Error
+      fail_with("dates must use YYYY-MM-DD")
+    end
+
+    def fail_with(message) = raise(Error, "#{source}: #{message}")
+  end
+end
