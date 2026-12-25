@@ -1,0 +1,7 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "shiori"
+require "shiori/cli"
+
+exit Shiori::CLI.new.run(ARGV)
