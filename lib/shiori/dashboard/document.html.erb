@@ -1,0 +1,33 @@
+<% stats = Stats.new(document, site.url) %>
+<h1><%= document.title %> <% if document.draft? %><span class="tag soft">Draft</span><% end %></h1>
+<p class="file"><%= document.source %></p>
+<p class="soft">
+  <% if document.date %><%= document.date.iso8601 %> · <% end %>
+  <% if previewed?(document) %><a href="<%= document.url %>">Open the preview</a><% else %>To preview this draft, start the server with <code>--drafts</code><% end %>
+</p>
+
+<div class="metrics">
+  <div><b><%= stats.words %></b> <%= stats.words == 1 ? "Word" : "Words" %></div>
+  <div><b><%= stats.minutes %> min</b> Reading time</div>
+  <div><b><%= stats.images %></b> <%= stats.images == 1 ? "Image" : "Images" %></div>
+  <div><b><%= stats.internal_links %></b> Links to this site</div>
+  <div><b><%= stats.external_links %></b> Links to other sites</div>
+  <div><b><%= document.title.length %></b> Title characters, up to <%= Check::TITLE_LIMIT %></div>
+</div>
+
+<h2>Checks</h2>
+<% if problems_in(document).empty? %>
+  <p>No problems found.</p>
+<% else %>
+  <ul class="list"><% problems_in(document).each do |problem| %><li class="bad"><%= problem.message %></li><% end %></ul>
+<% end %>
+
+<h2>Description</h2>
+<p><%= document.description || "None" %></p>
+<p class="soft"><%= document.description.to_s.length %> of up to <%= Check::DESCRIPTION_LIMIT %> characters</p>
+
+<% used = assets.select { |asset| asset.uses.include?(document.source) } %>
+<% if used.any? %>
+  <h2>Files used, <%= size(used.sum(&:size)) %></h2>
+  <%== render("asset_grid", list: used) %>
+<% end %>

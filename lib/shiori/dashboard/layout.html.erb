@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= [title, site&.title, "Shiori"].compact.uniq.join(" · ") %></title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper: light-dark(#f6f2e9, #252422); --card: light-dark(#fffdf8, #32302d); --ink: light-dark(#252422, #f6f2e9);
+    --soft: light-dark(#6b645a, #b0a89b); --rule: light-dark(#ddd5c5, #4a463f); --ruby: light-dark(#a42639, #e8788c);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+  .wrap { max-width: 70rem; margin: auto; padding: 2rem 1.5rem 5rem; }
+  header, nav, .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.25rem; }
+  header { justify-content: space-between; border-bottom: 1px solid var(--rule); padding-bottom: 1.25rem; }
+  h1, h2 { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-weight: 600; }
+  header a { text-decoration: none; } nav a[aria-current] { color: var(--ruby); font-weight: 600; }
+  .site { font: 600 1.25rem "Iowan Old Style", Palatino, Georgia, serif; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 2.5rem 0 .5rem; } h2 { font-size: 1.375rem; margin: 2.5rem 0 .75rem; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin-top: 1.5rem; }
+  .metrics > * { background: var(--card); border: 1px solid var(--rule); border-radius: .5rem; padding: .875rem 1rem; text-decoration: none; }
+  .metrics b { display: block; font: 600 1.75rem/1.2 "Iowan Old Style", Palatino, Georgia, serif; }
+  a { color: inherit; text-underline-offset: .2em; } a:hover { color: var(--ruby); }
+  code, .file { font: .8125rem/1.5 ui-monospace, Menlo, monospace; color: var(--soft); overflow-wrap: anywhere; }
+  ul { list-style: none; padding: 0; }
+  .list li { padding: .75rem 0; border-top: 1px solid var(--rule); }
+  .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .125rem 1rem; }
+  .title { font-weight: 600; } .soft { color: var(--soft); font-size: .875rem; }
+  .tag { font-size: .75rem; font-weight: 600; border: 1px solid currentColor; border-radius: 99px; padding: 0 .5rem; margin-left: .375rem; }
+  .bad { color: var(--ruby); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; }
+  .grid li { background: var(--card); border: 1px solid var(--rule); border-radius: .5rem; overflow: hidden; display: flex; flex-direction: column; }
+  .thumb { display: grid; place-items: center; height: 9rem; background: #fff; color: #6b645a; border-bottom: 1px solid var(--rule); }
+  .thumb img { max-width: 100%; max-height: 9rem; }
+  .info { padding: .75rem; display: flex; flex-direction: column; gap: .25rem; flex: 1; }
+  button { font: inherit; font-size: .875rem; color: inherit; background: none; border: 1px solid var(--rule); border-radius: .375rem; padding: .25rem .625rem; margin-top: auto; cursor: pointer; }
+  button:hover { border-color: var(--ruby); color: var(--ruby); }
+  :focus-visible { outline: 2px solid var(--ruby); outline-offset: 2px; }
+  pre { white-space: pre-wrap; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <% if site %>
+    <header>
+      <a class="site" href="/_shiori/"><%= site.title %></a>
+      <nav aria-label="Main">
+        <% { "Home" => "", "Posts" => "posts/", "Pages" => "pages/", "Assets" => "assets/" }.each do |name, path| %>
+          <a href="/_shiori/<%= path %>"<% if name == section %> aria-current="page"<% end %>><%= name %></a>
+        <% end %>
+        <a href="/">View site</a>
+      </nav>
+    </header>
+  <% end %>
+  <main>
+<%== content %>
+  </main>
+</div>
+<script>
+  document.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-copy]");
+    if (!button) return;
+    await navigator.clipboard.writeText(button.dataset.copy);
+    button.textContent = "Copied";
+    setTimeout(() => (button.textContent = "Copy Markdown"), 1500);
+  });
+</script>
+</body>
+</html>

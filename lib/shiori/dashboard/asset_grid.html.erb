@@ -1,0 +1,21 @@
+<ul class="grid">
+  <% list.each do |asset| %>
+    <li>
+      <a class="thumb" href="<%= asset.url %>" aria-label="Open <%= asset.source %>">
+        <% if asset.image? %><img src="<%= asset.url %>" alt="" loading="lazy"><% else %><%= File.extname(asset.source).delete_prefix(".").upcase %><% end %>
+      </a>
+      <div class="info">
+        <p class="file"><%= asset.source %></p>
+        <p class="soft"><%= size(asset.size) %>
+          <% if asset.large? %><span class="tag bad">Large</span><% end %>
+          <% if asset.unused? %><span class="tag bad">Not used</span><% end %>
+        </p>
+        <% asset.uses.each do |source| %>
+          <% user = documents.find { |item| item.source == source } %>
+          <p class="soft">Used in <% if user %><a href="<%= path_to(user) %>"><%= user.title %></a><% else %><%= source %><% end %></p>
+        <% end %>
+        <% if asset.for_posts? %><button type="button" data-copy="<%= asset.markdown %>">Copy Markdown</button><% end %>
+      </div>
+    </li>
+  <% end %>
+</ul>

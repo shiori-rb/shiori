@@ -16,7 +16,7 @@ RSpec.describe Shiori::Dashboard do
         date: 2026-01-01
         description: D
         ---
-        ![A](/images/a%20b.png) [x](/gone/)
+        It's ![A](/images/a%20b.png) [x](/gone/) [y](/gone/) [z](https://example.org/)
       MD
       "content/posts/wip.md" => "---\ntitle: Work\ndate: 2026-01-02\ndraft: true\n---\n",
       "public/images/a b.png" => "png",
@@ -36,19 +36,42 @@ RSpec.describe Shiori::Dashboard do
     end
   end
 
-  it "shows posts, drafts, and problems, escaped" do
+  it "starts with the numbers and the problems" do
     body = get.body
 
-    expect(body).to include("Tom &amp; Jerry", '<a href="/hi/">&lt;b&gt;Hi</a>', "/gone/ is not in the site")
-    expect(body).to include("1 published, 1 draft", "description is missing", "--drafts")
-    expect(body).not_to include('href="/wip/"')
-    expect(get(drafts: true).body).to include('href="/wip/"').and(not_include("--drafts"))
+    expect(body).to include("Tom &amp; Jerry", "<b>1</b> Published posts", "<b>1</b> Draft posts", "<b>0</b> Pages")
+    expect(body).to include('href="/_shiori/content/posts/hi.md">&lt;b&gt;Hi</a>', "/gone/ is not in the site")
+    expect(body).not_to include('class="grid"')
+  end
+
+  it "lists posts with links to their own pages" do
+    body = get("/_shiori/posts/").body
+
+    expect(body).to include("1 published, 1 draft", 'href="/_shiori/content/posts/wip.md"', "1 problem")
+    expect(body).not_to include('href="/hi/"')
+    expect(get("/_shiori/pages/").body).to include("0 published, 0 drafts")
+  end
+
+  it "shows the numbers and problems of one post" do
+    body = get("/_shiori/content/posts/hi.md").body
+
+    expect(body).to include("<b>4</b> Words", "<b>1 min</b>", "<b>1</b> Image<", "<b>2</b> Links to this site")
+    expect(body).to include("<b>1</b> Links to other sites", "/gone/ is not in the site", "public/images/a b.png")
+    expect(body).to include('href="/hi/">Open the preview').and(not_include("description is missing"))
+  end
+
+  it "links to the preview of a draft only when there is one" do
+    path = "/_shiori/content/posts/wip.md"
+
+    expect(get(path).body).to include("--drafts", "description is missing").and(not_include('href="/wip/"'))
+    expect(get(path, drafts: true).body).to include('href="/wip/"').and(not_include("--drafts"))
   end
 
   it "shows how assets are used" do
-    cards = get.body.scan(%r{<li>\s*<a class="thumb".*?</li>}m).to_h { |card| [card[/Open ([^"]+)"/, 1], card] }
+    found = get("/_shiori/assets/").body.scan(%r{<li>\s*<a class="thumb".*?</li>}m)
+    cards = found.to_h { |card| [card[/Open ([^"]+)"/, 1], card] }
 
-    expect(cards["public/images/a b.png"]).to include("Used in posts/hi.md", 'data-copy="![](/images/a%20b.png)"')
+    expect(cards["public/images/a b.png"]).to include(">&lt;b&gt;Hi</a>", 'data-copy="![](/images/a%20b.png)"')
     expect(cards["public/images/logo.png"]).to include("Used in layouts or styles")
     expect(cards["public/images/old.jpg"]).to include("Not used", "Large", "500 KB")
     expect(cards["public/robots.txt"]).to not_include("Not used")
@@ -59,7 +82,8 @@ RSpec.describe Shiori::Dashboard do
     files["assets/css/application.css"] = '@import "./cards.css";'
     files["assets/css/cards.css"] = ".card { color: red }"
 
-    expect(get.body[%r{Open assets.*?</li>}m]).to include("Used in layouts or styles").and(not_include("Copy Markdown"))
+    card = get("/_shiori/assets/").body[%r{Open assets.*?</li>}m]
+    expect(card).to include("Used in layouts or styles").and(not_include("Copy Markdown"))
   end
 
   it "shows build errors" do
@@ -72,7 +96,10 @@ RSpec.describe Shiori::Dashboard do
 
   it "leaves other paths to the site" do
     expect(get("/").body).to eq("site")
+    expect(get("/_shiorix").body).to eq("site")
     expect(get("/_shiori").location).to eq("/_shiori/")
+    expect(get("/_shiori/posts").location).to eq("/_shiori/posts/")
+    expect(get("/_shiori/shiori.yml").status).to eq(404)
   end
 
   it "is not available to other computers" do

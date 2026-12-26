@@ -1,0 +1,3 @@
+<h1>Assets</h1>
+<p class="soft" style="margin-bottom: 1rem"><%= count(assets.size, "file") %>, <%= size(assets.sum(&:size)) %>, <%= assets.count(&:unused?) %> not used</p>
+<%== render("asset_grid", list: assets) %>
