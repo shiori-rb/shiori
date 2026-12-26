@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `sitemap.xml`, for sites with a `url`.
 - `seo_tags` for search engines and link previews.
 - Permanent redirects with `redirect_from` and `redirects`.
 - Posts can be organized in folders, and `post new` uses one per year.

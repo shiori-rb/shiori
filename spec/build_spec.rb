@@ -152,6 +152,43 @@ RSpec.describe Shiori::Build do
     end
   end
 
+  describe "sitemap" do
+    before { files["shiori.yml"] = "site: {title: A, url: 'https://example.com'}\nredirects: {/old/: /about/}" }
+
+    it "lists every page once, without drafts, redirects, or files" do
+      files["content/posts/draft.md"] = "---\ntitle: D\ndate: 2026-01-01\ndraft: true\n---\n"
+      in_site(files.merge("public/a.pdf" => "pdf")) do |root|
+        build(root)
+
+        expect(root.join("dist/sitemap.xml").read).to eq(<<~XML)
+          <?xml version="1.0" encoding="UTF-8"?>
+          <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+            <url><loc>https://example.com/</loc></url>
+            <url><loc>https://example.com/about/</loc></url>
+            <url><loc>https://example.com/first/</loc></url>
+            <url><loc>https://example.com/second/</loc></url>
+          </urlset>
+        XML
+      end
+    end
+
+    it "keeps the author's own file" do
+      in_site(files.merge("public/sitemap.xml" => "mine")) do |root|
+        build(root)
+
+        expect(root.join("dist/sitemap.xml").read).to eq("mine")
+      end
+    end
+
+    it "needs a site URL" do
+      in_site(files.merge("shiori.yml" => "site: {title: A}")) do |root|
+        build(root)
+
+        expect(dist(root)).not_to include("sitemap.xml")
+      end
+    end
+  end
+
   describe "Tailwind CSS" do
     let(:css) { %(@import "tailwindcss";\n@plugin "@tailwindcss/typography";\n) }
 

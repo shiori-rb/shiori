@@ -4,7 +4,7 @@ A small static site generator for Ruby developers. It turns Markdown, ERB, and
 Tailwind CSS into static HTML that any host can serve. No Node.js, no database.
 
 Shiori is an early prototype. It builds posts, pages, and a home page. It does
-not support multiple languages, feeds, sitemaps, or image processing yet.
+not support multiple languages, feeds, or image processing yet.
 
 ## Try it
 
@@ -98,6 +98,15 @@ site:
 
 `url` is needed for the canonical address and images. `image` is the default
 preview image. A post or page can set its own in the front matter.
+
+With `site.url`, the build also writes `sitemap.xml`, the list of all pages.
+To help search engines find it, add its address to `public/robots.txt`:
+
+```text
+Sitemap: https://example.com/sitemap.xml
+```
+
+If `public/` has its own `sitemap.xml`, Shiori uses that one.
 
 ### Redirects
 

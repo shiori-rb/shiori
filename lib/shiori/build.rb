@@ -29,6 +29,7 @@ module Shiori
     def generate(stage)
       @stage = stage
       @routes = Routes.new
+      @pages = []
       @site = Site.new(@root, @config, drafts: @drafts)
       @template = Template.new(@root, @site)
 
@@ -38,6 +39,7 @@ module Shiori
       (@site.posts + @site.pages).each { |document| write_document(document) }
       write_home
       write_stylesheet
+      write_sitemap
       write_redirects
     end
 
@@ -67,6 +69,7 @@ module Shiori
         seo_tags: SEOTags.new(@site, path: url, document:).to_html
       )
       target("#{url.delete_prefix('/')}index.html", source).write(html)
+      @pages << url
     end
 
     # A broken image would only be noticed when someone shares the link.
@@ -82,6 +85,13 @@ module Shiori
 
       target(Stylesheet::SOURCE, Stylesheet::SOURCE)
       stylesheet.compile(@stage)
+    end
+
+    # Addresses in a sitemap must be complete. The author's own file wins.
+    def write_sitemap
+      return if @site.url.nil? || @routes.include?("/#{Sitemap::FILE}")
+
+      target(Sitemap::FILE, "generated sitemap").write(Sitemap.generate(@site.url, @pages))
     end
 
     # Runs last, when every page that a redirect can lead to is known.
