@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Larger text and a wider column in new sites.
 - `sitemap.xml`, for sites with a `url`.
 - `seo_tags` for search engines and link previews.
 - Permanent redirects with `redirect_from` and `redirects`.

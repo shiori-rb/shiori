@@ -2,8 +2,8 @@
 <ul class="space-y-10">
   <% site.posts.each do |post| %>
     <li>
-      <time datetime="<%= post.date.iso8601 %>" class="text-sm text-stone dark:text-stone-light"><%= long_date(post.date) %></time>
-      <h2 class="mt-1 font-serif text-2xl font-semibold text-balance">
+      <time datetime="<%= post.date.iso8601 %>" class="text-base text-stone dark:text-stone-light"><%= long_date(post.date) %></time>
+      <h2 class="mt-1 font-serif text-2xl sm:text-3xl font-semibold text-balance">
         <a href="<%= post.url %>" class="underline-offset-4 hover:underline"><%= post.title %></a>
       </h2>
       <% if post.description %>

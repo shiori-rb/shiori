@@ -1,7 +1,7 @@
 <article>
-  <time datetime="<%= post.date.iso8601 %>" class="text-sm text-stone dark:text-stone-light"><%= long_date(post.date) %></time>
-  <h1 class="mt-2 font-serif text-4xl font-semibold text-balance"><%= post.title %></h1>
-  <div class="prose mt-10 max-w-none dark:prose-invert">
+  <time datetime="<%= post.date.iso8601 %>" class="text-base text-stone dark:text-stone-light"><%= long_date(post.date) %></time>
+  <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-semibold text-balance"><%= post.title %></h1>
+  <div class="prose prose-lg mt-10 max-w-none leading-relaxed sm:prose-xl sm:leading-relaxed prose-h2:text-2xl prose-h3:text-xl prose-pre:text-sm sm:prose-h2:text-3xl sm:prose-h3:text-2xl sm:prose-pre:text-base dark:prose-invert">
     <%= post.html %>
   </div>
 </article>
