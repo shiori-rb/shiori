@@ -34,9 +34,13 @@ With asdf, `shiori` runs only where a Ruby version is set. Add a
 | `shiori page new "TITLE"` | Creates a page in `content/pages/` |
 | `shiori serve` | Previews the site and rebuilds it on every change. Reload the page to see it |
 | `shiori build` | Generates the site in `dist/` |
+| `shiori check` | Lists broken internal links, long titles, missing or long descriptions, and images without alt text |
 
 `serve` and `build` accept `--drafts`. New posts and pages take their file name,
 and so their URL, from the title. Use `--slug` to choose another one.
+
+`check` also reads drafts, so you can run it before publishing. It changes
+nothing, does not visit other sites, and exits with status 1 if it finds problems.
 
 ## A site
 

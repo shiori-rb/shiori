@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `check` finds broken links and missing texts.
 - `feed.xml`, an Atom feed, for sites with a `url`.
 - A search page in the example site.
 - Larger text and a wider column in new sites.

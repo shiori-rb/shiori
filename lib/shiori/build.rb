@@ -24,8 +24,7 @@ module Shiori
       end
     end
 
-    private
-
+    # Fills an empty directory with the site and returns the Site.
     def generate(stage)
       @stage = stage
       @routes = Routes.new
@@ -42,7 +41,10 @@ module Shiori
       write_feed
       write_sitemap
       write_redirects
+      @site
     end
+
+    private
 
     def write_document(document)
       layout = "layouts/#{document.layout}.html.erb"

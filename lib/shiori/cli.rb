@@ -14,6 +14,7 @@ module Shiori
         page new "TITLE"   Create a page
         build              Generate the site in dist/
         serve              Preview the site and rebuild it on every change
+        check              Find broken links and missing texts
 
       Options:
         -h, --help       Show help, also for a command
@@ -31,6 +32,7 @@ module Shiori
       command, *rest = arguments
       case command
       when "new", "build", "serve" then send(command, rest)
+      when "check" then return check(rest)
       when "post", "page" then new_document(command.to_sym, rest)
       when "-v", "--version" then @out.puts VERSION
       when nil, "-h", "--help" then @out.puts USAGE
@@ -84,6 +86,15 @@ module Shiori
             .run { |url| @out.puts "Serving #{url} (press Ctrl-C to stop)" }
     rescue Interrupt
       @out.puts
+    end
+
+    # Returns the exit status, so that scripts can stop when there are problems.
+    def check(arguments)
+      return 0 unless parse(arguments, "check")
+
+      problems = Check.call(@directory)
+      @out.puts problems, "#{problems.size} #{problems.one? ? 'problem' : 'problems'} found"
+      problems.empty? ? 0 : 1
     end
 
     def drafts_option(parser) = parser.on("--drafts", "Include drafts")
