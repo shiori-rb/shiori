@@ -21,7 +21,12 @@ module Shiori
         Tailwindcss::Ruby.executable, "--cwd", stage.to_s, "--input", @source.to_s,
         "--output", stage.join(SOURCE).to_s, "--minify"
       )
-      raise Error, "#{SOURCE}: Tailwind CSS failed\n#{output.strip}" unless status.success?
+      raise Error, "#{SOURCE}: Tailwind CSS failed\n#{plain(output)}" unless status.success?
     end
+
+    private
+
+    # Tailwind always writes colored UTF-8, whatever the locale and terminal.
+    def plain(output) = output.dup.force_encoding(Encoding::UTF_8).scrub.gsub(/\e\[\d+m/, "").strip
   end
 end

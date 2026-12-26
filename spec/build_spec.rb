@@ -22,6 +22,15 @@ RSpec.describe Shiori::Build do
     Dir.glob("**/*", File::FNM_DOTMATCH, base: root.join("dist")).select { |name| root.join("dist", name).file? }
   end
 
+  # Ruby warns when the default encoding changes.
+  def silence
+    verbose = $VERBOSE
+    $VERBOSE = nil
+    yield
+  ensure
+    $VERBOSE = verbose
+  end
+
   it "generates posts, pages, and a home page with the newest post first" do
     in_site(files) do |root|
       build(root)
@@ -112,6 +121,16 @@ RSpec.describe Shiori::Build do
         expect(output).to include(".text-teal-600", ".text-pink-600", ".prose :where(h2)", ".prose :where(blockquote)")
         expect(output).not_to include("text-lime-600")
       end
+    end
+
+    it "reports invalid CSS in any locale" do
+      locale = Encoding.default_external
+      silence { Encoding.default_external = Encoding::US_ASCII }
+      in_site(files.merge("assets/css/application.css" => '@import "missing";')) do |root|
+        expect { build(root) }.to raise_error(Shiori::Error, /\A[^\e]*Can't resolve 'missing'[^\e]*\z/)
+      end
+    ensure
+      silence { Encoding.default_external = locale }
     end
 
     it "reports invalid CSS and keeps the last good build" do
