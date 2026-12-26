@@ -108,6 +108,20 @@ Sitemap: https://example.com/sitemap.xml
 
 If `public/` has its own `sitemap.xml`, Shiori uses that one.
 
+### Search
+
+Shiori has no built-in search, but a small site can search its own pages in the
+browser, without a server or an outside service. The example in
+`examples/paper-notes` does this with four files you can copy:
+
+- `content/pages/search.md`
+- `layouts/search.html.erb`
+- `helpers/search_helper.rb`
+- `assets/js/search.js`
+
+The search page carries the text of every post, so this suits sites with up to
+a few hundred posts.
+
 ### Redirects
 
 When a post or page moves, list its old addresses in the front matter:
