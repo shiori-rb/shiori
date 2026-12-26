@@ -15,7 +15,7 @@ module Shiori
       extension: { autolink: true, footnotes: true, strikethrough: true, table: true, tasklist: true }
     }.freeze
 
-    attr_reader :source, :kind, :title, :date, :slug, :description
+    attr_reader :source, :kind, :title, :date, :slug, :description, :layout
 
     def self.load(root, source, kind, **)
       new(source:, kind:, text: SourceFile.read(root.join(source), source), **)
@@ -63,6 +63,7 @@ module Shiori
       @slug = (data["slug"] || File.basename(source, ".md")).to_s
       @date = parse_date(data["date"])
       @draft = data.fetch("draft", false)
+      @layout = (data["layout"] || kind).to_s
       validate
     end
 
@@ -71,6 +72,7 @@ module Shiori
       fail_with("date is required") if post? && date.nil?
       fail_with("invalid slug #{slug.inspect}; use letters, digits, '-', '_', and '.'") unless SLUG.match?(slug)
       fail_with("draft must be true or false") unless [true, false].include?(@draft)
+      fail_with("invalid layout #{layout.inspect}") unless SLUG.match?(layout)
     end
 
     def parse_date(value)

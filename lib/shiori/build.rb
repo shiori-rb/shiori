@@ -40,7 +40,10 @@ module Shiori
     end
 
     def write_document(document)
-      content = @template.render("layouts/#{document.kind}.html.erb", document.kind => document)
+      layout = "layouts/#{document.layout}.html.erb"
+      raise Error, "#{document.source}: #{layout} not found" unless @template.exist?(layout)
+
+      content = @template.render(layout, document.kind => document)
       write_html("#{document.url.delete_prefix('/')}index.html", document.source, content,
                  title: document.title, description: document.description)
     end

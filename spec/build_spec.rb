@@ -53,6 +53,25 @@ RSpec.describe Shiori::Build do
     end
   end
 
+  it "uses the layout named in the front matter" do
+    files["content/pages/archive.md"] = "---\ntitle: Archive\nlayout: archive\n---\nAll posts\n"
+    files["layouts/archive.html.erb"] = "<%= page.html %><% site.posts.each do |post| %>[<%= post.title %>]<% end %>"
+    in_site(files) do |root|
+      build(root)
+
+      expect(root.join("dist/archive/index.html").read).to include("<p>All posts</p>\n[Second][First &lt;1&gt;]")
+      expect(root.join("dist/about/index.html").read).to include("<main><p>Me</p>")
+    end
+  end
+
+  it "names the file that asks for a missing layout" do
+    files["content/pages/about.md"] = "---\ntitle: About\nlayout: gone\n---\n"
+    in_site(files) do |root|
+      expect { build(root) }
+        .to raise_error(Shiori::Error, "content/pages/about.md: layouts/gone.html.erb not found")
+    end
+  end
+
   it "publishes posts, but not pages, at the configured permalink" do
     files["shiori.yml"] = "site: {title: A}\nposts: {permalink: '/:year/:month/:slug/'}"
     in_site(files) do |root|

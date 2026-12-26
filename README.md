@@ -54,7 +54,7 @@ public/                        Copied as is
 ```
 
 Content starts with YAML front matter. `title` is required, and so is `date` in
-posts. `slug`, `description`, and `draft` are optional.
+posts. `slug`, `description`, `draft`, and `layout` are optional.
 
 ```markdown
 ---
@@ -64,6 +64,10 @@ date: 2026-12-25
 
 Hello!
 ```
+
+Posts use `layouts/post.html.erb` and pages use `layouts/page.html.erb`. To use
+another one, name it in the front matter. With `layout: archive`, for example, a
+page uses `layouts/archive.html.erb`, which can list `site.posts`.
 
 Posts are published at `/:slug/`. To use another format, set it in `shiori.yml`
 with `:slug`, `:year`, `:month`, and `:day`:

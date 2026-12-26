@@ -35,6 +35,7 @@ RSpec.describe Shiori::Document do
     "title: A\ndate: 2026-12-25\nslug: ../../escape" => /invalid slug/,
     "title: A\ndate: 2026-12-25\ndraft: 'yes'" => /draft must be/,
     "title: A\ndate: !ruby/object:Object {}" => /unspecified class/,
+    "title: A\ndate: 2026-12-25\nlayout: ../secret" => /invalid layout/,
     "title: [" => %r{content/posts/hello.md:}
   }.each do |front_matter, message|
     it "rejects #{front_matter.inspect}" do
