@@ -25,7 +25,7 @@ module Shiori
       nested = sources.find { |source| File.dirname(source) != directory }
       raise Error, "#{nested}: subdirectories are not supported yet" if nested
 
-      documents = sources.map { |source| Document.load(@root, source, kind) }
+      documents = sources.map { |source| Document.load(@root, source, kind, permalink: @config.permalink) }
       @drafts ? documents : documents.reject(&:draft?)
     end
   end

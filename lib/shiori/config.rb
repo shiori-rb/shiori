@@ -10,6 +10,7 @@ module Shiori
     KEYS = {
       "site" => %w[title description url],
       "languages" => %w[default],
+      "posts" => %w[permalink],
       "build" => %w[destination]
     }.freeze
 
@@ -28,6 +29,7 @@ module Shiori
     def description = fetch("site", "description")
     def url = fetch("site", "url")
     def language = fetch("languages", "default") || "en"
+    def permalink = @permalink ||= Permalink.new(fetch("posts", "permalink") || Permalink::DEFAULT)
     def destination = fetch("build", "destination") || "dist"
 
     private
@@ -40,6 +42,8 @@ module Shiori
         check_keys(@settings.fetch(section, {}), keys, section)
       end
       raise Error, "#{FILE}: site.title is required" if title.to_s.strip.empty?
+
+      permalink
     end
 
     def check_keys(settings, allowed, section = nil)

@@ -17,11 +17,12 @@ module Shiori
 
     attr_reader :source, :kind, :title, :date, :slug, :description
 
-    def self.load(root, source, kind)
-      new(source:, kind:, text: SourceFile.read(root.join(source), source))
+    def self.load(root, source, kind, **)
+      new(source:, kind:, text: SourceFile.read(root.join(source), source), **)
     end
 
-    def initialize(source:, kind:, text:)
+    def initialize(source:, kind:, text:, permalink: Permalink.new(Permalink::DEFAULT))
+      @permalink = permalink
       @source = source
       @kind = kind
       front_matter, @body = split(text)
@@ -32,7 +33,11 @@ module Shiori
     def post? = kind == :post
 
     # The page named "index" is the home page.
-    def url = !post? && slug == "index" ? "/" : "/#{slug}/"
+    def url
+      return @permalink.url_for(self) if post?
+
+      slug == "index" ? "/" : "/#{slug}/"
+    end
 
     def html
       @html ||= SafeHTML.new(Commonmarker.to_html(@body, options: MARKDOWN, plugins: { syntax_highlighter: nil }))

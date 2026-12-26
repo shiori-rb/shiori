@@ -43,7 +43,7 @@ and so their URL, from the title. Use `--slug` to choose another one.
 
 ```text
 shiori.yml                     Title, description, and other settings
-content/posts/my-post.md       Published at /my-post/
+content/posts/my-post.md       Published at /my-post/ by default
 content/pages/about.md         Published at /about/
 layouts/application.html.erb   Wraps every page
 layouts/{home,post,page}.html.erb
@@ -64,6 +64,17 @@ date: 2026-12-25
 
 Hello!
 ```
+
+Posts are published at `/:slug/`. To use another format, set it in `shiori.yml`
+with `:slug`, `:year`, `:month`, and `:day`:
+
+```yaml
+posts:
+  permalink: /:year/:month/:slug/
+```
+
+Changing it moves posts that are already online, and Shiori does not create
+redirects yet.
 
 Templates escape everything they output, except rendered Markdown, layouts, and
 partials. Use `raw(html)` to output HTML of your own. Shiori trusts the site's

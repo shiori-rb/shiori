@@ -53,6 +53,17 @@ RSpec.describe Shiori::Build do
     end
   end
 
+  it "publishes posts, but not pages, at the configured permalink" do
+    files["shiori.yml"] = "site: {title: A}\nposts: {permalink: '/:year/:month/:slug/'}"
+    in_site(files) do |root|
+      build(root)
+
+      expect(dist(root)).to include("2026/01/first/index.html", "2026/02/second/index.html", "about/index.html")
+      expect(dist(root)).not_to include("first/index.html")
+      expect(root.join("dist/index.html").read).to include('href="/2026/01/first/"')
+    end
+  end
+
   it "copies public files and assets, including hidden ones" do
     in_site(files.merge("public/.well-known/a.txt" => "a", "public/images/b.bin" => "\xFF\x00",
                         "assets/js/app.js" => "1")) do |root|
@@ -76,11 +87,13 @@ RSpec.describe Shiori::Build do
   {
     "a post and a page" => ["content/pages/first.md", "---\ntitle: X\n---\n", "content/posts/first.md"],
     "URLs that differ in case" => ["content/pages/x.md", "---\ntitle: X\nslug: FIRST\n---\n", "content/posts/first.md"],
+    "a post's permalink" => ["shiori.yml", "site: {title: A}\nposts: {permalink: /x/:slug/}",
+                             "public/x/first/index.html"],
     "a public file" => ["public/first/index.html", "x", "public/first/index.html"],
     "an index page and the home layout" => ["content/pages/index.md", "---\ntitle: X\n---\n", "layouts/home.html.erb"]
   }.each do |description, (path, body, reported)|
     it "stops on a collision with #{description}" do
-      in_site(files.merge(path => body)) do |root|
+      in_site({ "public/x/first/index.html" => "x" }.merge(files, path => body)) do |root|
         expect { build(root) }.to raise_error(Shiori::Error, /URL collision.*#{Regexp.escape(reported)}/)
         expect(root.join("dist")).not_to exist
       end
