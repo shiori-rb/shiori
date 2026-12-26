@@ -17,6 +17,8 @@ RSpec.describe Shiori::Config do
     "site: {title: A}\nlanguages: {prefixed: [pt-br]}" => /unsupported setting languages.prefixed/,
     "site: {title: A}\ndestination: out" => /unsupported setting destination/,
     "site: {title: A}\nposts: {permalink: /blog/}" => %r{shiori.yml: invalid posts.permalink "/blog/"},
+    "site: {title: A}\nredirects: [/a/]" => /redirects must map/,
+    "site: {title: A}\nredirects: {/a/: 1}" => /redirects must map/,
     "site: {title: 2026}" => /site.title must be text/,
     "site: {title: 'A" => /shiori.yml:/,
     "site: !ruby/object:Object {}" => /shiori.yml:/

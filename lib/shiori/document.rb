@@ -15,7 +15,7 @@ module Shiori
       extension: { autolink: true, footnotes: true, strikethrough: true, table: true, tasklist: true }
     }.freeze
 
-    attr_reader :source, :kind, :title, :date, :slug, :description, :layout
+    attr_reader :source, :kind, :title, :date, :slug, :description, :layout, :redirect_from
 
     def self.load(root, source, kind, **)
       new(source:, kind:, text: SourceFile.read(root.join(source), source), **)
@@ -64,6 +64,7 @@ module Shiori
       @date = parse_date(data["date"])
       @draft = data.fetch("draft", false)
       @layout = (data["layout"] || kind).to_s
+      @redirect_from = Array(data["redirect_from"])
       validate
     end
 
@@ -71,7 +72,12 @@ module Shiori
       fail_with("title is required") if title.empty?
       fail_with("date is required") if post? && date.nil?
       fail_with("invalid slug #{slug.inspect}; use letters, digits, '-', '_', and '.'") unless SLUG.match?(slug)
+      validate_options
+    end
+
+    def validate_options
       fail_with("draft must be true or false") unless [true, false].include?(@draft)
+      fail_with("redirect_from must be a path or a list of paths") unless redirect_from.all?(String)
       fail_with("invalid layout #{layout.inspect}") unless SLUG.match?(layout)
     end
 

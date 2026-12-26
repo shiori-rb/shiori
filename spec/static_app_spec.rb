@@ -31,6 +31,22 @@ RSpec.describe Shiori::StaticApp do
     end
   end
 
+  it "follows the site's redirects without making them permanent" do
+    app_for(files.merge("dist/_redirects" => "/me /about/ 301\n/me/ /about/ 301\n")) do |request|
+      expect(request.get("/me")).to have_attributes(status: 302, location: "/about/")
+      expect(request.get("/me/")).to have_attributes(status: 302, location: "/about/")
+      expect(request.get("/about/").status).to eq(200)
+    end
+  end
+
+  it "reads a hand-written _redirects file" do
+    rules = "# Olá, comment\n\n/broken\n/a /about/\n/a /other/ 301\n"
+    app_for(files.merge("dist/_redirects" => rules)) do |request|
+      expect(request.get("/a").location).to eq("/about/")
+      expect(request.get("/broken").status).to eq(404)
+    end
+  end
+
   it "does not leave the output directory" do
     app_for(files) do |request|
       %w[/../secret.txt /%2e%2e/secret.txt /about/..%2f..%2fsecret.txt /%00 /%ff /a%20b.css/].each do |path|

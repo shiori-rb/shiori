@@ -32,19 +32,29 @@ module Shiori
       path = Rack::Utils.unescape_path(path_info)
       return missing unless safe?(path)
 
+      moved = redirects[path]
+      moved ? redirect(moved) : find(path)
+    end
+
+    def find(path)
       target = output.path.join(path.sub(%r{\A/+}, ""))
-      return redirect(path) if target.directory? && !path.end_with?("/")
+      return redirect(directory_url(path)) if target.directory? && !path.end_with?("/")
 
       target = target.join("index.html") if path.end_with?("/")
       target.file? ? serve(200, target) : missing
     end
 
+    # Temporary here, because browsers remember a 301 even after the site changes.
+    def redirects
+      file = output.path.join(Redirects::FILE)
+      file.file? ? Redirects.parse(file.read(encoding: "UTF-8")) : {}
+    end
+
     def safe?(path) = path.valid_encoding? && !path.include?("\0") && !path.split("/").include?("..")
 
-    def redirect(path)
-      location = "/#{Rack::Utils.escape_path(path.sub(%r{\A/+}, ''))}/"
-      respond(302, "Moved to #{location}", "location" => location)
-    end
+    def directory_url(path) = "/#{Rack::Utils.escape_path(path.sub(%r{\A/+}, ''))}/"
+
+    def redirect(location) = respond(302, "Moved to #{location}", "location" => location)
 
     def missing
       custom = output.path.join("404.html")

@@ -20,8 +20,12 @@ module Shiori
       raise Error, "#{FILE}: #{e.message}"
     end
 
+    # Old paths and the URLs that replace them.
+    attr_reader :redirects
+
     def initialize(settings)
       @settings = settings || {}
+      @redirects = (@settings.delete("redirects") if @settings.is_a?(Hash)) || {}
       validate
     end
 
@@ -44,6 +48,9 @@ module Shiori
       raise Error, "#{FILE}: site.title is required" if title.to_s.strip.empty?
 
       permalink
+      return if redirects.is_a?(Hash) && redirects.to_a.flatten.all?(String)
+
+      raise Error, "#{FILE}: redirects must map old paths to new URLs"
     end
 
     def check_keys(settings, allowed, section = nil)

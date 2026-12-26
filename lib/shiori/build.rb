@@ -37,6 +37,7 @@ module Shiori
       (@site.posts + @site.pages).each { |document| write_document(document) }
       write_home
       write_stylesheet
+      write_redirects
     end
 
     def write_document(document)
@@ -66,6 +67,19 @@ module Shiori
 
       target(Stylesheet::SOURCE, Stylesheet::SOURCE)
       stylesheet.compile(@stage)
+    end
+
+    # Runs last, when every page that a redirect can lead to is known.
+    def write_redirects
+      redirects = Redirects.new(@routes)
+      @config.redirects.each { |from, to| redirects.add(from, to, Config::FILE) }
+      (@site.posts + @site.pages).each do |document|
+        document.redirect_from.each { |from| redirects.add(from, document.url, document.source) }
+      end
+      return unless redirects.any?
+
+      text = redirects.generate
+      target(Redirects::FILE, "generated redirects").write(text)
     end
 
     def copy(directory, to:, except: [])

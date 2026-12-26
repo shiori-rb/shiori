@@ -4,8 +4,7 @@ A small static site generator for Ruby developers. It turns Markdown, ERB, and
 Tailwind CSS into static HTML that any host can serve. No Node.js, no database.
 
 Shiori is an early prototype. It builds posts, pages, and a home page. It does
-not support multiple languages, feeds, sitemaps, redirects, or image processing
-yet.
+not support multiple languages, feeds, sitemaps, or image processing yet.
 
 ## Try it
 
@@ -54,7 +53,8 @@ public/                        Copied as is
 ```
 
 Content starts with YAML front matter. `title` is required, and so is `date` in
-posts. `slug`, `description`, `draft`, and `layout` are optional.
+posts. `slug`, `description`, `draft`, `layout`, and
+`redirect_from` are optional.
 
 ```markdown
 ---
@@ -80,8 +80,29 @@ posts:
   permalink: /:year/:month/:slug/
 ```
 
-Changing it moves posts that are already online, and Shiori does not create
-redirects yet.
+Changing it moves posts that are already online, so redirect the old addresses.
+
+### Redirects
+
+When a post or page moves, list its old addresses in the front matter:
+
+```yaml
+redirect_from:
+  - /old-address/
+```
+
+For old addresses without a post or page of their own, use `shiori.yml`:
+
+```yaml
+redirects:
+  /category/ruby/: /blog/
+  /newsletter/: https://example.com/
+```
+
+The build writes permanent (301) redirects to `dist/_redirects`, which Cloudflare
+Pages and Netlify read. Other hosts need their own configuration. The build stops
+if a redirect leads to a missing page or replaces an existing one. `shiori serve`
+follows the redirects too.
 
 Templates escape everything they output, except rendered Markdown, layouts, and
 partials. Use `raw(html)` to output HTML of your own. Shiori trusts the site's

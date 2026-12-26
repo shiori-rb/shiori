@@ -17,9 +17,11 @@ module Shiori
       path
     end
 
+    def include?(url) = @claims.key?(url_key(url.delete_prefix("/")))
+
     private
 
     # URLs that differ only in case, Unicode form, or a trailing slash collide.
-    def url_key(path) = path.unicode_normalize.downcase.sub(%r{(\A|/)index\.html\z}, "")
+    def url_key(path) = path.unicode_normalize.downcase.sub(%r{(\A|/)index\.html\z}, "").chomp("/")
   end
 end
