@@ -31,7 +31,7 @@ With asdf, `shiori` runs only where a Ruby version is set. Add a
 | Command | What it does |
 |---|---|
 | `shiori new PATH` | Creates a site |
-| `shiori post new "TITLE"` | Creates a post dated today in `content/posts/` |
+| `shiori post new "TITLE"` | Creates a post dated today, in a folder for the year |
 | `shiori page new "TITLE"` | Creates a page in `content/pages/` |
 | `shiori serve` | Previews the site and rebuilds it on every change. Reload the page to see it |
 | `shiori build` | Generates the site in `dist/` |
@@ -43,7 +43,7 @@ and so their URL, from the title. Use `--slug` to choose another one.
 
 ```text
 shiori.yml                     Title, description, and other settings
-content/posts/my-post.md       Published at /my-post/ by default
+content/posts/2026/my-post.md  Published at /my-post/ by default
 content/pages/about.md         Published at /about/
 layouts/application.html.erb   Wraps every page
 layouts/{home,post,page}.html.erb
@@ -64,6 +64,9 @@ date: 2026-12-25
 
 Hello!
 ```
+
+Folders in `content/posts/` only organize your files. They can have any name, and
+they never change a post's URL or date.
 
 Posts use `layouts/post.html.erb` and pages use `layouts/page.html.erb`. To use
 another one, name it in the front matter. With `layout: archive`, for example, a

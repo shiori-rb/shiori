@@ -24,7 +24,10 @@ module Shiori
 
     def create
       Config.load(@root) # Fails outside a site.
-      path = "#{DIRECTORIES.fetch(@kind)}/#{@slug}.md"
+      existing = Dir.glob("#{directory}/**/#{@slug}.md", base: @root).first
+      raise Error, "#{existing} already exists" if existing
+
+      path = [directory, (Date.today.year if @kind == :post), "#{@slug}.md"].compact.join("/")
       @root.join(path).dirname.mkpath
       # "x" never overwrites an existing file.
       File.open(@root.join(path), "wx") { |file| file.write(front_matter) }
@@ -34,6 +37,8 @@ module Shiori
     end
 
     private
+
+    def directory = DIRECTORIES.fetch(@kind)
 
     # A JSON string is also a valid YAML string, whatever the title has.
     def front_matter

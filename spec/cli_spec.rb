@@ -48,7 +48,7 @@ RSpec.describe Shiori::CLI do
 
       expect(run("post", "new", "My first post", directory: site)).to eq(0)
       expect(run("page", "new", "Contact", "--slug", "hi", directory: site)).to eq(0)
-      expect(out.string).to include("Created content/posts/my-first-post.md", "Created content/pages/hi.md")
+      expect(out.string).to include("/#{Date.today.year}/my-first-post.md", "Created content/pages/hi.md")
       expect(run("build", directory: site)).to eq(0), err.string
       expect(site.join("dist/my-first-post/index.html")).to exist
     end

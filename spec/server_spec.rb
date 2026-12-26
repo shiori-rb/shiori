@@ -34,7 +34,7 @@ RSpec.describe "shiori serve" do
   it "rebuilds on changes, keeps the last good build on errors, and stops cleanly" do
     in_site do |root|
       Shiori::Scaffold.create(root)
-      post = root.join("content/posts/hello-shiori.md")
+      post = root.join("content/posts/2026/hello-shiori.md")
       original = post.read
 
       serve(root) do |url, output, process|
@@ -46,7 +46,7 @@ RSpec.describe "shiori serve" do
         expect(Net::HTTP.get(page)).to include("Changed title")
 
         post.write("no front matter")
-        wait_for(output, %r{Build failed: content/posts/hello-shiori.md})
+        wait_for(output, %r{Build failed: content/posts/2026/hello-shiori.md})
         expect(Net::HTTP.get(page)).to include("Changed title")
 
         post.write(original)

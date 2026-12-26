@@ -22,11 +22,16 @@ module Shiori
 
     def load(kind, directory)
       sources = Dir.glob("#{directory}/**/*.md", base: @root).sort
-      nested = sources.find { |source| File.dirname(source) != directory }
-      raise Error, "#{nested}: subdirectories are not supported yet" if nested
+      reject_nested(sources, directory) if kind == :page
 
       documents = sources.map { |source| Document.load(@root, source, kind, permalink: @config.permalink) }
       @drafts ? documents : documents.reject(&:draft?)
+    end
+
+    # Folders only organize posts. In pages, they would look like part of the URL.
+    def reject_nested(sources, directory)
+      nested = sources.find { |source| File.dirname(source) != directory }
+      raise Error, "#{nested}: pages cannot be in subdirectories" if nested
     end
   end
 end

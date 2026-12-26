@@ -129,9 +129,26 @@ RSpec.describe Shiori::Build do
     end
   end
 
-  it "rejects content in subdirectories" do
-    in_site(files.merge("content/posts/pt-br/ola.md" => "")) do |root|
-      expect { build(root) }.to raise_error(Shiori::Error, %r{pt-br/ola.md: subdirectories are not supported})
+  it "ignores post folders in URLs and dates" do
+    files["content/posts/1999/misc/third.md"] = "---\ntitle: Third\ndate: 2026-03-01\n---\n"
+    in_site(files) do |root|
+      build(root)
+
+      expect(dist(root)).to include("third/index.html")
+      expect(root.join("dist/index.html").read).to match(%r{/third/.*/second/.*/first/})
+    end
+  end
+
+  it "stops when posts in different folders have the same slug" do
+    in_site(files.merge("content/posts/2020/first.md" => files["content/posts/first.md"])) do |root|
+      expect { build(root) }
+        .to raise_error(Shiori::Error, %r{collision at /first: content/posts/2020/first.md and content/posts/first.md})
+    end
+  end
+
+  it "rejects pages in subdirectories" do
+    in_site(files.merge("content/pages/a/b.md" => "")) do |root|
+      expect { build(root) }.to raise_error(Shiori::Error, %r{a/b.md: pages cannot be in subdirectories})
     end
   end
 

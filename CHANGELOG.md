@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Posts can be organized in folders, and `post new` uses one per year.
 - `layout` in the front matter chooses the layout of a post or page.
 - `posts.permalink` sets the URL format of posts.
 - Ruby methods in `helpers/` are available in templates.
