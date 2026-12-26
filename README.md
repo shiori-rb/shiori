@@ -78,9 +78,8 @@ bundle exec rubocop
 Run the example with `cd examples/paper-notes` and
 `BUNDLE_GEMFILE=../../Gemfile bundle exec ruby ../../exe/shiori serve`.
 
-Work happens in `feature/*` branches from `develop`, with single-line
-[Conventional Commits](https://www.conventionalcommits.org/). `main` is for
-releases.
+Until version 1.0, work happens on `main`, with single-line
+[Conventional Commits](https://www.conventionalcommits.org/).
 
 ## License
 
