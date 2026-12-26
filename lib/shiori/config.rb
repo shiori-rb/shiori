@@ -8,7 +8,7 @@ module Shiori
   class Config
     FILE = "shiori.yml"
     KEYS = {
-      "site" => %w[title description url],
+      "site" => %w[title description url author image],
       "languages" => %w[default],
       "posts" => %w[permalink],
       "build" => %w[destination]
@@ -31,7 +31,9 @@ module Shiori
 
     def title = fetch("site", "title")
     def description = fetch("site", "description")
-    def url = fetch("site", "url")
+    def url = fetch("site", "url")&.chomp("/")
+    def author = fetch("site", "author")
+    def image = fetch("site", "image")
     def language = fetch("languages", "default") || "en"
     def permalink = @permalink ||= Permalink.new(fetch("posts", "permalink") || Permalink::DEFAULT)
     def destination = fetch("build", "destination") || "dist"
@@ -47,10 +49,18 @@ module Shiori
       end
       raise Error, "#{FILE}: site.title is required" if title.to_s.strip.empty?
 
+      check_url
       permalink
       return if redirects.is_a?(Hash) && redirects.to_a.flatten.all?(String)
 
       raise Error, "#{FILE}: redirects must map old paths to new URLs"
+    end
+
+    # The site is always published at the root of its domain.
+    def check_url
+      return if url.nil? || url.match?(%r{\Ahttps?://[^\s/?#]+\z})
+
+      raise Error, "#{FILE}: site.url must be an address such as https://example.com"
     end
 
     def check_keys(settings, allowed, section = nil)

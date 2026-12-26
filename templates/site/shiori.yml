@@ -1,6 +1,8 @@
 site:
   title: My Website
   description: Notes and articles
+  # The address where the site is published. Search engines and link previews need it.
+  # url: https://example.com
 
 languages:
   default: en

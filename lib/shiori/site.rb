@@ -16,6 +16,8 @@ module Shiori
     def title = @config.title
     def description = @config.description
     def url = @config.url
+    def author = @config.author
+    def image = @config.image
     def language = @config.language
 
     private

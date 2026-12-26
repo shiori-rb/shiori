@@ -53,8 +53,8 @@ public/                        Copied as is
 ```
 
 Content starts with YAML front matter. `title` is required, and so is `date` in
-posts. `slug`, `description`, `draft`, `layout`, and
-`redirect_from` are optional.
+posts. `slug`, `description`, `draft`, `layout`, `image`,
+and `redirect_from` are optional.
 
 ```markdown
 ---
@@ -81,6 +81,23 @@ posts:
 ```
 
 Changing it moves posts that are already online, so redirect the old addresses.
+
+### Search engines and link previews
+
+`layouts/application.html.erb` outputs `seo_tags` in its `<head>`: the canonical
+address, the Open Graph tags that build link previews, and, for posts, structured
+data. They use the title, description, date, and image of each page, and these
+settings:
+
+```yaml
+site:
+  url: https://example.com
+  author: Your Name
+  image: /images/share.png
+```
+
+`url` is needed for the canonical address and images. `image` is the default
+preview image. A post or page can set its own in the front matter.
 
 ### Redirects
 

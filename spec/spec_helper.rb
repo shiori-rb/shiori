@@ -24,6 +24,8 @@ module SiteHelpers
   end
 end
 
+RSpec::Matchers.define_negated_matcher :not_include, :include
+
 RSpec.configure do |config|
   config.include SiteHelpers
   config.disable_monkey_patching!

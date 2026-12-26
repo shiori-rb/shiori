@@ -34,6 +34,7 @@ module Shiori
 
       copy("public", to: ".")
       copy("assets", to: "assets", except: [Stylesheet::SOURCE])
+      check_image(@site.image, Config::FILE)
       (@site.posts + @site.pages).each { |document| write_document(document) }
       write_home
       write_stylesheet
@@ -45,20 +46,34 @@ module Shiori
       raise Error, "#{document.source}: #{layout} not found" unless @template.exist?(layout)
 
       content = @template.render(layout, document.kind => document)
-      write_html("#{document.url.delete_prefix('/')}index.html", document.source, content,
-                 title: document.title, description: document.description)
+      check_image(document.image, document.source)
+      write_html(document.url, document.source, content, document)
     end
 
     # The home layout is optional, so a page named "index" can take its place.
     def write_home
       return unless @template.exist?(HOME)
 
-      write_html("index.html", HOME, @template.render(HOME), title: nil, description: @site.description)
+      write_html("/", HOME, @template.render(HOME))
     end
 
-    def write_html(path, source, content, **metadata)
-      html = @template.render(LAYOUT, content:, **metadata)
-      target(path, source).write(html)
+    # The home layout has no document, so its title is nil.
+    def write_html(url, source, content, document = nil)
+      html = @template.render(
+        LAYOUT,
+        content:,
+        title: document&.title,
+        description: (document || @site).description,
+        seo_tags: SEOTags.new(@site, path: url, document:).to_html
+      )
+      target("#{url.delete_prefix('/')}index.html", source).write(html)
+    end
+
+    # A broken image would only be noticed when someone shares the link.
+    def check_image(image, source)
+      return if image.nil? || image.match?(%r{\Ahttps?://}) || (image.start_with?("/") && @routes.include?(image))
+
+      raise Error, "#{source}: image #{image} is not in the site"
     end
 
     def write_stylesheet
