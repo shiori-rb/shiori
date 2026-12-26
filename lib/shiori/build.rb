@@ -44,7 +44,7 @@ module Shiori
       copy("public", to: ".")
       copy("assets", to: "assets", except: [Stylesheet::SOURCE])
       check_image(@site.image, Config::FILE)
-      (@site.posts + @site.pages).each { |document| write_document(document) }
+      @site.documents.each { |document| write_document(document) }
       write_home
       write_stylesheet
       write_feed
@@ -80,8 +80,9 @@ module Shiori
         description: (document || @site).description,
         seo_tags: SEOTags.new(@site, path: url, document:).to_html
       )
-      target("#{url.delete_prefix('/')}index.html", source).write(html)
-      @pages << url
+      path = url.delete_prefix("/")
+      target(url.end_with?("/") ? "#{path}index.html" : path, source).write(html)
+      @pages << url unless document&.not_found?
     end
 
     # A broken image would only be noticed when someone shares the link.
@@ -117,7 +118,7 @@ module Shiori
     def write_redirects
       redirects = Redirects.new(@routes)
       @config.redirects.each { |from, to| redirects.add(from, to, Config::FILE) }
-      (@site.posts + @site.pages).each do |document|
+      @site.documents.each do |document|
         document.redirect_from.each { |from| redirects.add(from, document.url, document.source) }
       end
       return unless redirects.any?

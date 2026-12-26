@@ -48,6 +48,7 @@ nothing, does not visit other sites, and exits with status 1 if it finds problem
 shiori.yml                     Title, description, and other settings
 content/posts/2026/my-post.md  Published at /my-post/ by default
 content/pages/about.md         Published at /about/
+content/pages/404.md           Shown for addresses that do not exist
 layouts/application.html.erb   Wraps every page
 layouts/{home,post,page}.html.erb
 partials/_header.html.erb      Rendered with <%= partial "header" %>

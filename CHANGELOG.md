@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `content/pages/404.md` is published as `/404.html`, for missing addresses.
 - `serve` has a read-only dashboard at `/_shiori/`.
 - `check` finds broken links and missing texts.
 - `feed.xml`, an Atom feed, for sites with a `url`.

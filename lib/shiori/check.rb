@@ -19,7 +19,7 @@ module Shiori
     def initialize(stage, site)
       @stage = stage
       @links = Links.new(site.url)
-      @documents = site.posts + site.pages
+      @documents = site.documents
       @paths = published_paths
     end
 
@@ -63,7 +63,7 @@ module Shiori
     # Links outside the documents come from layouts and partials.
     def check_layouts
       own = @documents.to_h { |document| [document.url, document.html.to_s] }
-      Dir.glob("**/index.html", base: @stage).sort.flat_map do |name|
+      Dir.glob("{**/index,404}.html", base: @stage).sort.flat_map do |name|
         url = "/#{name.delete_suffix('index.html')}"
         messages = broken_links(@stage.join(name).read(encoding: "UTF-8"), url)
         (messages - broken_links(own.fetch(url, ""), url)).map { |message| Problem.new("layouts", message) }

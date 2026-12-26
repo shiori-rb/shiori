@@ -1,7 +1,7 @@
 <div class="metrics">
   <a href="/_shiori/posts/"><b><%= site.posts.count { |post| !post.draft? } %></b> Published posts</a>
   <a href="/_shiori/posts/"><b><%= site.posts.count(&:draft?) %></b> Draft posts</a>
-  <a href="/_shiori/pages/"><b><%= site.pages.size %></b> Pages</a>
+  <a href="/_shiori/pages/"><b><%= pages.size %></b> Pages</a>
   <a href="/_shiori/assets/"><b><%= assets.size %></b> Assets, <%= size(assets.sum(&:size)) %></a>
   <a href="#checks"><b<% if problems.any? %> class="bad"<% end %>><%= problems.size %></b> <%= problems.one? ? "Problem" : "Problems" %></a>
 </div>

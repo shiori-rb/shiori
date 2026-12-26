@@ -152,6 +152,33 @@ RSpec.describe Shiori::Build do
     end
   end
 
+  describe "the page for missing addresses" do
+    before do
+      files["shiori.yml"] = "site: {title: A, url: 'https://example.com'}"
+      files["content/pages/404.md"] = "---\ntitle: Lost\n---\nNothing *here*"
+      files["layouts/home.html.erb"] = "<% site.pages.each do |page| %>[<%= page.title %>]<% end %>"
+    end
+
+    it "is published where hosts look for it, outside menus and the sitemap" do
+      in_site(files) do |root|
+        build(root)
+
+        expect(root.join("dist/404.html").read).to include("Nothing <em>here</em>")
+        expect(dist(root)).not_to include("404/index.html")
+        expect(root.join("dist/index.html").read).to include("[").and(not_include("Lost"))
+        expect(root.join("dist/sitemap.xml").read).not_to include("404")
+      end
+    end
+
+    it "is checked" do
+      files["content/pages/404.md"] = "---\ntitle: Lost\ndescription: D\n---\n[a](/gone/)"
+      problems = in_site(files) { |root| Shiori::Check.call(root).map(&:to_s) }
+
+      expect(problems).to include("content/pages/404.md: /gone/ is not in the site")
+      expect(problems.grep(/layouts/)).to be_empty
+    end
+  end
+
   describe "sitemap" do
     before { files["shiori.yml"] = "site: {title: A, url: 'https://example.com'}\nredirects: {/old/: /about/}" }
 

@@ -32,9 +32,13 @@ module Shiori
     def draft? = @draft
     def post? = kind == :post
 
+    # Hosts show /404.html for addresses that do not exist.
+    def not_found? = !post? && slug == "404"
+
     # The page named "index" is the home page.
     def url
       return @permalink.url_for(self) if post?
+      return "/404.html" if not_found?
 
       slug == "index" ? "/" : "/#{slug}/"
     end

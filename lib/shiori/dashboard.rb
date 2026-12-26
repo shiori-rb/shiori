@@ -33,7 +33,8 @@ module Shiori
         scope.eval(code, file)
       end
 
-      def documents = site.posts + site.pages
+      def documents = site.documents
+      def pages = documents.reject(&:post?)
       def problems_in(document) = problems.select { |problem| problem.source == document.source }
       def previewed?(document) = drafts || !document.draft?
       def path_to(document) = PATH + ERB::Util.url_encode(document.source).gsub("%2F", "/")
@@ -86,7 +87,7 @@ module Shiori
       case path
       when "" then view.page("home", section: "Home")
       when "posts/" then view.page("documents", title: "Posts", section: "Posts", listed: view.site.posts)
-      when "pages/" then view.page("documents", title: "Pages", section: "Pages", listed: view.site.pages)
+      when "pages/" then view.page("documents", title: "Pages", section: "Pages", listed: view.pages)
       when "assets/" then view.page("assets", title: "Assets", section: "Assets")
       else document_page(view, path)
       end

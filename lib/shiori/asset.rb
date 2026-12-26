@@ -21,7 +21,7 @@ module Shiori
     # Maps each path to the posts and pages that link to it or show it.
     def self.document_uses(site)
       links = Links.new(site.url)
-      (site.posts + site.pages).each_with_object({}) do |document, uses|
+      site.documents.each_with_object({}) do |document, uses|
         paths = links.in(document.html.to_s, document.url).map(&:last)
         paths |= [Links.normalize(document.image)] if document.image
         paths.uniq.each { |path| (uses[path] ||= []) << document.source }

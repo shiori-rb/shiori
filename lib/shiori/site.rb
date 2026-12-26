@@ -3,14 +3,18 @@
 module Shiori
   # The site's settings and published content, as templates see them.
   class Site
-    attr_reader :posts, :pages
+    # Everything in content/. "pages" leaves out the page for missing addresses,
+    # so that it never appears in menus.
+    attr_reader :posts, :pages, :documents
 
     def initialize(root, config, drafts: false)
       @root = root
       @config = config
       @drafts = drafts
       @posts = load(:post, "content/posts").sort_by { |post| [-post.date.jd, post.slug] }
-      @pages = load(:page, "content/pages")
+      all_pages = load(:page, "content/pages")
+      @pages = all_pages.reject(&:not_found?)
+      @documents = @posts + all_pages
     end
 
     def title = @config.title
