@@ -1,3 +1,87 @@
 # Shiori (栞)
 
-A small static site generator for Ruby developers.
+A small static site generator for Ruby developers. It turns Markdown, ERB, and
+Tailwind CSS into static HTML that any host can serve. No Node.js, no database.
+
+Shiori is an early prototype. It builds posts, pages, and a home page. It does
+not support multiple languages, feeds, sitemaps, redirects, or image processing
+yet.
+
+## Try it
+
+Shiori needs Ruby 3.4 or newer and is not on RubyGems yet. Install it from a
+checkout:
+
+```sh
+gem build shiori.gemspec
+gem install ./shiori-0.1.0.dev.gem
+```
+
+Then create a site and open <http://127.0.0.1:4000/>:
+
+```sh
+shiori new my-website
+cd my-website
+shiori serve
+```
+
+With asdf, `shiori` runs only where a Ruby version is set. Add a
+`.tool-versions` file to the site if you have no global one.
+
+| Command | What it does |
+|---|---|
+| `shiori new PATH` | Creates a site |
+| `shiori serve` | Previews the site and rebuilds it on every change. Reload the page to see it |
+| `shiori build` | Generates the site in `dist/` |
+
+`serve` and `build` accept `--drafts`.
+
+## A site
+
+```text
+shiori.yml                     Title, description, and other settings
+content/posts/my-post.md       Published at /my-post/
+content/pages/about.md         Published at /about/
+layouts/application.html.erb   Wraps every page
+layouts/{home,post,page}.html.erb
+partials/_header.html.erb      Rendered with <%= partial "header" %>
+assets/css/application.css     Compiled by Tailwind CSS
+public/                        Copied as is
+```
+
+Content starts with YAML front matter. `title` is required, and so is `date` in
+posts. `slug`, `description`, and `draft` are optional.
+
+```markdown
+---
+title: My first post
+date: 2026-12-25
+---
+
+Hello!
+```
+
+Templates escape everything they output, except rendered Markdown, layouts, and
+partials. Use `raw(html)` to output HTML of your own. Shiori trusts the site's
+files: HTML in Markdown is kept, and templates run as Ruby code.
+
+A build replaces the whole `dist/` directory, so do not keep other files there.
+
+## Development
+
+```sh
+bundle install
+bundle exec rspec
+bundle exec rubocop
+```
+
+Run the example with `cd examples/paper-notes` and
+`BUNDLE_GEMFILE=../../Gemfile bundle exec ruby ../../exe/shiori serve`.
+
+Work happens in `feature/*` branches from `develop`, with single-line
+[Conventional Commits](https://www.conventionalcommits.org/). `main` is for
+releases.
+
+## License
+
+[MIT](LICENSE)
