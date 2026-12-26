@@ -27,8 +27,9 @@ module Shiori
       Config.load(@root)
       puma = Puma::Server.new(@app, nil, min_threads: 0, max_threads: 5)
       port = puma.add_tcp_listener(@host, @port).addr[1]
-      # Listening starts before the first build, so no change is missed.
-      listener = Listen.to(@root.to_s, only: WATCHED) { rebuild }.tap(&:start)
+      # Listening starts before the first build, so no change is missed. Native
+      # file events start late on macOS and lose the first changes; polling does not.
+      listener = Listen.to(@root.to_s, only: WATCHED, force_polling: true, latency: 0.5) { rebuild }.tap(&:start)
       rebuild
       thread = puma.run
       yield "http://#{@host}:#{port}/" if block_given?
