@@ -9,9 +9,11 @@ module Shiori
       Usage: shiori COMMAND [options]
 
       Commands:
-        new PATH   Create a site
-        build      Generate the site in dist/
-        serve      Preview the site and rebuild it on every change
+        new PATH           Create a site
+        post new "TITLE"   Create a post
+        page new "TITLE"   Create a page
+        build              Generate the site in dist/
+        serve              Preview the site and rebuild it on every change
 
       Options:
         -h, --help       Show help, also for a command
@@ -29,6 +31,7 @@ module Shiori
       command, *rest = arguments
       case command
       when "new", "build", "serve" then send(command, rest)
+      when "post", "page" then new_document(command.to_sym, rest)
       when "-v", "--version" then @out.puts VERSION
       when nil, "-h", "--help" then @out.puts USAGE
       else raise OptionParser::InvalidArgument, command
@@ -47,6 +50,17 @@ module Shiori
 
       Scaffold.create(File.expand_path(paths.first, @directory))
       @out.puts "Created #{paths.first}"
+    end
+
+    def new_document(kind, arguments)
+      usage = %(#{kind} new "TITLE" [options])
+      options, words = parse(arguments, usage, count: 2) do |parser|
+        parser.on("--slug SLUG", "File name and URL (default: made from the title)")
+      end
+      return unless options
+      raise OptionParser::ParseError, "usage: shiori #{usage}" unless words.first == "new"
+
+      @out.puts "Created #{NewDocument.create(Pathname(@directory), kind, words.last, **options)}"
     end
 
     def build(arguments)

@@ -41,6 +41,19 @@ RSpec.describe Shiori::CLI do
     end
   end
 
+  it "creates posts and pages that build" do
+    in_site do |root|
+      run("new", "site", directory: root)
+      site = root.join("site")
+
+      expect(run("post", "new", "My first post", directory: site)).to eq(0)
+      expect(run("page", "new", "Contact", "--slug", "hi", directory: site)).to eq(0)
+      expect(out.string).to include("Created content/posts/my-first-post.md", "Created content/pages/hi.md")
+      expect(run("build", directory: site)).to eq(0), err.string
+      expect(site.join("dist/my-first-post/index.html")).to exist
+    end
+  end
+
   it "reports author errors without a backtrace" do
     in_site do |root|
       expect(run("build", directory: root)).to eq(1)
@@ -49,13 +62,14 @@ RSpec.describe Shiori::CLI do
   end
 
   it "shows help and the version" do
-    [[], %w[--help], %w[build --help], %w[new -h], %w[--version]].each do |arguments|
+    [[], %w[--help], %w[build --help], %w[new -h], %w[post --help], %w[--version]].each do |arguments|
       expect(run(*arguments)).to eq(0)
     end
     expect(out.string).to include("Usage: shiori COMMAND", "Usage: shiori build", "--drafts", Shiori::VERSION)
   end
 
-  [["deploy"], ["new"], %w[new a b], %w[build extra], %w[build --nope], %w[serve --port abc]].each do |arguments|
+  [["deploy"], ["new"], %w[new a b], %w[build extra], %w[build --nope], %w[serve --port abc],
+   %w[post], %w[post new], %w[post old Title], %w[page new Two words]].each do |arguments|
     it "rejects #{arguments.inspect}" do
       expect(run(*arguments)).to eq(1)
       expect(err.string).to start_with("shiori: ")

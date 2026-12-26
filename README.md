@@ -31,10 +31,13 @@ With asdf, `shiori` runs only where a Ruby version is set. Add a
 | Command | What it does |
 |---|---|
 | `shiori new PATH` | Creates a site |
+| `shiori post new "TITLE"` | Creates a post dated today in `content/posts/` |
+| `shiori page new "TITLE"` | Creates a page in `content/pages/` |
 | `shiori serve` | Previews the site and rebuilds it on every change. Reload the page to see it |
 | `shiori build` | Generates the site in `dist/` |
 
-`serve` and `build` accept `--drafts`.
+`serve` and `build` accept `--drafts`. New posts and pages take their file name,
+and so their URL, from the title. Use `--slug` to choose another one.
 
 ## A site
 
