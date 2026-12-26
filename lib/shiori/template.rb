@@ -32,35 +32,31 @@ module Shiori
       def template_binding = binding
     end
 
+    RESERVED = (View.instance_methods(false) + View.private_instance_methods(false)).freeze
+
     def initialize(root, site)
       @root = root
       @site = site
       @sources = {}
+      @helpers = Helpers.load(root, reserved: RESERVED)
     end
 
     def exist?(name) = @root.join(name).file?
 
     def render(name, **locals)
-      scope = View.new(self, @site).template_binding
+      scope = View.new(self, @site).extend(*@helpers).template_binding
       locals.each { |key, value| scope.local_variable_set(key, value) }
       SafeHTML.new(scope.eval(source(name), name, 1))
     rescue Error
       raise
     rescue StandardError, ScriptError => e
-      raise Error, describe(e, name)
+      raise Error, SourceFile.describe(e, name)
     end
 
     private
 
     def source(name)
       @sources[name] ||= Engine.new(SourceFile.read(@root.join(name), name), escape: true, escapefunc: "h").src
-    end
-
-    def describe(error, name)
-      return "#{name}: #{error.message}" if error.is_a?(SyntaxError)
-
-      line = error.backtrace.to_a.filter_map { |entry| entry[/\A#{Regexp.escape(name)}:(\d+)/, 1] }.first
-      "#{[name, line].compact.join(':')}: #{error.message} (#{error.class})"
     end
   end
 end

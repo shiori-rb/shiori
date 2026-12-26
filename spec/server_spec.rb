@@ -53,6 +53,10 @@ RSpec.describe "shiori serve" do
         wait_for(output, /Built in/)
         expect(Net::HTTP.get(page)).to include("Hello, Shiori")
 
+        root.join("helpers/date_helper.rb").write("module DateHelper\n  def long_date(_) = 'someday'\nend\n")
+        wait_for(output, /Built in/)
+        expect(Net::HTTP.get(page)).to include("someday")
+
         Process.kill("INT", process.pid)
         expect(process.value).to be_success
       end

@@ -11,5 +11,15 @@ module Shiori
     rescue Errno::ENOENT
       raise Error, "#{name}: file not found"
     end
+
+    # Describes an error raised by the author's code, with the line it came from:
+    # in the evaluated file or in a helper that it called.
+    def self.describe(error, name)
+      return "#{name}: #{error.message}" if error.is_a?(SyntaxError)
+
+      source = %r{\A(?:#{Regexp.escape(name)}|helpers/.+?\.rb):\d+}
+      location = error.backtrace.to_a.filter_map { |entry| entry[source] }.first || name
+      "#{location}: #{error.message} (#{error.class})"
+    end
   end
 end

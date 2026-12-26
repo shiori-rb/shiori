@@ -9,7 +9,7 @@ module Shiori
   # The local preview: serves the site and rebuilds all of it on every change.
   class Server
     # Watching only the sources keeps the build's own files from triggering builds.
-    WATCHED = %r{\A(?:shiori\.yml\z|(?:assets|content|layouts|partials|public)/)}
+    WATCHED = %r{\A(?:shiori\.yml\z|(?:assets|content|helpers|layouts|partials|public)/)}
 
     def initialize(root, host:, port:, drafts: false, out: $stdout, err: $stderr)
       @root = Pathname(root).realpath

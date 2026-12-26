@@ -48,6 +48,7 @@ content/pages/about.md         Published at /about/
 layouts/application.html.erb   Wraps every page
 layouts/{home,post,page}.html.erb
 partials/_header.html.erb      Rendered with <%= partial "header" %>
+helpers/date_helper.rb         Ruby methods for your templates
 assets/css/application.css     Compiled by Tailwind CSS
 public/                        Copied as is
 ```
@@ -67,6 +68,15 @@ Hello!
 Templates escape everything they output, except rendered Markdown, layouts, and
 partials. Use `raw(html)` to output HTML of your own. Shiori trusts the site's
 files: HTML in Markdown is kept, and templates run as Ruby code.
+
+Methods in `helpers/*.rb` work in every layout and partial. They can call
+`site`, `partial`, `raw`, and `h`, which escapes text:
+
+```ruby
+module TextHelper
+  def badge(text) = raw("<mark>#{h(text)}</mark>")
+end
+```
 
 A build replaces the whole `dist/` directory, so do not keep other files there.
 
