@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-label="An open booklet with three stitches along the fold">
+  <rect width="640" height="320" fill="#eae3d5"/>
+  <path d="M320 64 120 48v216l200 16 200-16V48Z" fill="#f6f2e9" stroke="#252422" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M320 64v216" stroke="#b59a7a" stroke-width="2"/>
+  <path d="M320 88v72M320 184v72" stroke="#a42639" stroke-width="5" stroke-linecap="round"/>
+  <path d="m152 96 136 10M152 128l136 10M152 160l136 10M152 192l96 7M488 96l-136 10M488 128l-136 10M488 160l-136 10" stroke="#b0a89b" stroke-width="4" stroke-linecap="round"/>
+</svg>

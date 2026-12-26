@@ -1,0 +1,7 @@
+<article>
+  <time datetime="<%= post.date.iso8601 %>" class="text-sm text-stone dark:text-stone-light"><%= post.date.strftime("%B %-d, %Y") %></time>
+  <h1 class="mt-2 font-serif text-4xl font-semibold text-balance"><%= post.title %></h1>
+  <div class="prose mt-10 max-w-none dark:prose-invert">
+    <%= post.html %>
+  </div>
+</article>

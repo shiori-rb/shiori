@@ -1,0 +1,9 @@
+site:
+  title: Paper Notes
+  description: A fictional blog about notebooks, bookbinding, and slow afternoons
+
+languages:
+  default: en
+
+build:
+  destination: dist
