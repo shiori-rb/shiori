@@ -37,6 +37,10 @@
   .info { padding: .75rem; display: flex; flex-direction: column; gap: .25rem; flex: 1; }
   button { font: inherit; font-size: .875rem; color: inherit; background: none; border: 1px solid var(--rule); border-radius: .375rem; padding: .25rem .625rem; margin-top: auto; cursor: pointer; }
   button:hover { border-color: var(--ruby); color: var(--ruby); }
+  nav button { margin: 0; }
+  dialog { margin: auto; width: min(36rem, calc(100% - 2rem)); background: var(--card); color: var(--ink); border: 1px solid var(--rule); border-radius: .75rem; padding: 1.5rem; }
+  dialog::backdrop { background: rgb(0 0 0 / .45); } dialog h2 { margin: 0; } dialog h3 { margin-top: 1.5rem; } dialog button { margin: 0; }
+  dt { margin-top: .75rem; } dd { margin: 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; } dd code { font-size: .9375rem; }
   :focus-visible { outline: 2px solid var(--ruby); outline-offset: 2px; }
   pre { white-space: pre-wrap; margin-top: 1rem; }
 </style>
@@ -51,21 +55,25 @@
           <a href="/_shiori/<%= path %>"<% if name == section %> aria-current="page"<% end %>><%= name %></a>
         <% end %>
         <a href="/">View site</a>
+        <button type="button" id="open-help">Help</button>
       </nav>
     </header>
   <% end %>
   <main>
 <%== content %>
   </main>
+  <% if site %><%== render("help") %><% end %>
 </div>
 <script>
   document.addEventListener("click", async (event) => {
     const button = event.target.closest("[data-copy]");
     if (!button) return;
     await navigator.clipboard.writeText(button.dataset.copy);
+    const label = (button.dataset.label ??= button.textContent);
     button.textContent = "Copied";
-    setTimeout(() => (button.textContent = "Copy Markdown"), 1500);
+    setTimeout(() => (button.textContent = label), 1500);
   });
+  document.getElementById("open-help")?.addEventListener("click", () => document.getElementById("help").showModal());
 </script>
 </body>
 </html>

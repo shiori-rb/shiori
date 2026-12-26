@@ -21,7 +21,7 @@ module Shiori
     end.freeze
 
     # The object that the templates run in.
-    View = Struct.new(:site, :problems, :assets, :drafts) do
+    View = Struct.new(:site, :problems, :assets, :drafts, :command) do
       def page(name, title: nil, section: nil, **)
         render("layout", title:, section:, content: render(name, title:, **))
       end
@@ -71,13 +71,16 @@ module Shiori
     # Builds the site on every request, so reloading always shows the current files.
     def answer(path)
       view = Build.temporary(@root) do |stage, site|
-        View.new(site, Check.new(stage, site).problems, Asset.list(@root, stage, site), @drafts)
+        View.new(site, Check.new(stage, site).problems, Asset.list(@root, stage, site), @drafts, command)
       end
       html = page(view, path)
       html ? [200, html] : [404, view.page("missing", title: "Not found")]
     rescue Error => e
       [500, View.new.page("error", title: "Error", error: e.message)]
     end
+
+    # Sites with a Gemfile run the version of Shiori that it chooses.
+    def command = @root.join("Gemfile").file? ? "bundle exec shiori" : "shiori"
 
     def page(view, path)
       case path

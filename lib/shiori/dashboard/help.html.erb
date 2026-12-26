@@ -1,0 +1,27 @@
+<dialog id="help" aria-labelledby="help-title">
+  <form method="dialog" class="row">
+    <h2 id="help-title">Help</h2>
+    <button>Close</button>
+  </form>
+  <p class="soft">Run these in the site's folder.</p>
+  <dl>
+    <% {
+      'post new "My title"' => "Create a post dated today",
+      'page new "My title"' => "Create a page",
+      "serve --drafts" => "Preview the site, with drafts",
+      "check" => "Find broken links and missing texts",
+      "build" => "Generate the site to publish",
+      "--help" => "See every command"
+    }.each do |arguments, purpose| %>
+      <dt><%= purpose %></dt>
+      <dd><code><%= command %> <%= arguments %></code> <button type="button" data-copy="<%= command %> <%= arguments %>">Copy</button></dd>
+    <% end %>
+  </dl>
+  <h3>In a post</h3>
+  <dl>
+    <dt>Keep it as a draft, between the <code>---</code> lines</dt>
+    <dd><code>draft: true</code></dd>
+    <dt>Show an image from <code>public/images/</code></dt>
+    <dd><code>![What it shows](/images/photo.jpg)</code></dd>
+  </dl>
+</dialog>

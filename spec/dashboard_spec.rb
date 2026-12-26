@@ -63,8 +63,8 @@ RSpec.describe Shiori::Dashboard do
   it "links to the preview of a draft only when there is one" do
     path = "/_shiori/content/posts/wip.md"
 
-    expect(get(path).body).to include("--drafts", "description is missing").and(not_include('href="/wip/"'))
-    expect(get(path, drafts: true).body).to include('href="/wip/"').and(not_include("--drafts"))
+    expect(get(path).body).to include("To preview this", "description is missing").and(not_include('href="/wip/"'))
+    expect(get(path, drafts: true).body).to include('href="/wip/"').and(not_include("To preview this draft"))
   end
 
   it "shows how assets are used" do
@@ -84,6 +84,12 @@ RSpec.describe Shiori::Dashboard do
 
     card = get("/_shiori/assets/").body[%r{Open assets.*?</li>}m]
     expect(card).to include("Used in layouts or styles").and(not_include("Copy Markdown"))
+  end
+
+  it "has help with the commands for this site" do
+    expect(get("/_shiori/posts/").body).to include("<code>shiori check</code>", "shiori post new &quot;My title&quot;")
+    files["Gemfile"] = ""
+    expect(get.body).to include("<code>bundle exec shiori check</code>")
   end
 
   it "shows build errors" do

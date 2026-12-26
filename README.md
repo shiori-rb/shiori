@@ -118,7 +118,7 @@ While `shiori serve` runs, <http://127.0.0.1:4000/_shiori/> shows the site in
 numbers and the problems that `shiori check` finds. From there you can open each
 post, page, and draft, to see its length, links, and problems, and every asset,
 with its size and where it is used. The dashboard only reads the site, is never
-published, and opens only on your own computer.
+published, and opens only on your own computer. "Help" lists the main commands.
 
 ### Feed
 
