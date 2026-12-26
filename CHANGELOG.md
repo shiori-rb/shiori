@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `feed.xml`, an Atom feed, for sites with a `url`.
 - A search page in the example site.
 - Larger text and a wider column in new sites.
 - `sitemap.xml`, for sites with a `url`.

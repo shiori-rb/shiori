@@ -9,6 +9,9 @@
       <meta name="description" content="<%= description %>">
     <% end %>
     <%= seo_tags %>
+    <% if site.url %>
+      <link rel="alternate" type="application/atom+xml" title="<%= site.title %>" href="/feed.xml">
+    <% end %>
     <link rel="stylesheet" href="/assets/css/application.css">
   </head>
   <body class="bg-paper text-ink dark:bg-ink dark:text-paper text-lg antialiased">

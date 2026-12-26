@@ -39,6 +39,7 @@ module Shiori
       (@site.posts + @site.pages).each { |document| write_document(document) }
       write_home
       write_stylesheet
+      write_feed
       write_sitemap
       write_redirects
     end
@@ -85,6 +86,13 @@ module Shiori
 
       target(Stylesheet::SOURCE, Stylesheet::SOURCE)
       stylesheet.compile(@stage)
+    end
+
+    # Needs complete addresses, like the sitemap. The author's own file wins too.
+    def write_feed
+      return if @site.url.nil? || @routes.include?("/#{Feed::FILE}")
+
+      target(Feed::FILE, "generated feed").write(Feed.new(@site).generate)
     end
 
     # Addresses in a sitemap must be complete. The author's own file wins.
