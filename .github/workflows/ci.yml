@@ -13,8 +13,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-        ruby: ["3.4", "4.0.10"]
+        # One macOS job is enough to catch problems specific to that system.
+        include:
+          - { os: ubuntu-latest, ruby: "3.4" }
+          - { os: ubuntu-latest, ruby: "4.0.10" }
+          - { os: macos-latest, ruby: "3.4" }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
