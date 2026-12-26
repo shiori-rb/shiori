@@ -112,6 +112,13 @@ Sitemap: https://example.com/sitemap.xml
 
 If `public/` has its own `sitemap.xml`, Shiori uses that one.
 
+### Dashboard
+
+While `shiori serve` runs, <http://127.0.0.1:4000/_shiori/> shows your posts,
+pages, and drafts, the problems that `shiori check` finds, and every asset with
+its size and where it is used. It only reads the site, is never published, and
+opens only on your own computer.
+
 ### Feed
 
 With `site.url`, the build writes `feed.xml`, an Atom feed with the full text of

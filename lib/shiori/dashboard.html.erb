@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= [site&.title, "Shiori"].compact.join(" · ") %></title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper: light-dark(#f6f2e9, #252422); --card: light-dark(#fffdf8, #32302d); --ink: light-dark(#252422, #f6f2e9);
+    --soft: light-dark(#6b645a, #b0a89b); --rule: light-dark(#ddd5c5, #4a463f); --ruby: light-dark(#a42639, #e8788c);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+  .wrap { max-width: 70rem; margin: auto; padding: 2rem 1.5rem 5rem; }
+  header, nav, .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.25rem; }
+  header { justify-content: space-between; border-bottom: 1px solid var(--rule); padding-bottom: 1.25rem; }
+  h1, h2 { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-weight: 600; }
+  h1 { font-size: 1.75rem; } h2 { font-size: 1.5rem; margin: 3rem 0 .75rem; }
+  a { color: inherit; text-underline-offset: .2em; } a:hover { color: var(--ruby); }
+  code, .file { font: .8125rem/1.5 ui-monospace, Menlo, monospace; color: var(--soft); overflow-wrap: anywhere; }
+  ul { list-style: none; padding: 0; }
+  .list li { padding: .75rem 0; border-top: 1px solid var(--rule); }
+  .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .125rem 1rem; }
+  .title { font-weight: 600; } .soft { color: var(--soft); font-size: .875rem; }
+  .tag { font-size: .75rem; font-weight: 600; border: 1px solid currentColor; border-radius: 99px; padding: 0 .5rem; margin-left: .375rem; }
+  .bad { color: var(--ruby); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; }
+  .grid li { background: var(--card); border: 1px solid var(--rule); border-radius: .5rem; overflow: hidden; display: flex; flex-direction: column; }
+  .thumb { display: grid; place-items: center; height: 9rem; background: #fff; color: #6b645a; border-bottom: 1px solid var(--rule); }
+  .thumb img { max-width: 100%; max-height: 9rem; }
+  .info { padding: .75rem; display: flex; flex-direction: column; gap: .25rem; flex: 1; }
+  button { font: inherit; font-size: .875rem; color: inherit; background: none; border: 1px solid var(--rule); border-radius: .375rem; padding: .25rem .625rem; margin-top: auto; cursor: pointer; }
+  button:hover { border-color: var(--ruby); color: var(--ruby); }
+  :focus-visible { outline: 2px solid var(--ruby); outline-offset: 2px; }
+  pre { white-space: pre-wrap; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<% if error %>
+  <h1>The site has an error</h1>
+  <pre class="bad"><%= error %></pre>
+  <p class="soft">Fix it and reload this page.</p>
+<% else %>
+  <header>
+    <h1><%= site.title %></h1>
+    <nav aria-label="Sections">
+      <a href="#checks">Checks</a> <a href="#posts">Posts</a> <a href="#pages">Pages</a> <a href="#assets">Assets</a>
+      <a href="/">View site</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2 id="checks">Checks</h2>
+    <% if problems.empty? %>
+      <p>No problems found.</p>
+    <% else %>
+      <p class="soft"><%= count(problems.size, "problem") %></p>
+      <ul class="list">
+        <% problems.group_by(&:source).each do |source, found| %>
+          <li id="<%= source %>">
+            <p class="file"><%= source %></p>
+            <% found.each do |problem| %><p><%= problem.message %></p><% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <% { "Posts" => site.posts, "Pages" => site.pages }.each do |name, documents| %>
+      <h2 id="<%= name.downcase %>"><%= name %></h2>
+      <p class="soft"><%= documents.size - documents.count(&:draft?) %> published, <%= count(documents.count(&:draft?), "draft") %></p>
+      <ul class="list">
+        <% documents.each do |document| %>
+          <li>
+            <div class="row">
+              <span class="title">
+                <% if previewed?(document) %><a href="<%= document.url %>"><%= document.title %></a><% else %><%= document.title %><% end %>
+                <% if document.draft? %><span class="tag soft">Draft</span><% end %>
+                <% if problems_in(document.source).positive? %><a class="tag bad" href="#<%= document.source %>"><%= count(problems_in(document.source), "problem") %></a><% end %>
+              </span>
+              <% if document.date %><time class="soft" datetime="<%= document.date.iso8601 %>"><%= document.date.iso8601 %></time><% end %>
+            </div>
+            <p class="file"><%= document.source %></p>
+            <% unless previewed?(document) %><p class="soft">To preview it, start the server with <code>--drafts</code>.</p><% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <h2 id="assets">Assets</h2>
+    <p class="soft"><%= count(assets.size, "file") %>, <%= size(assets.sum(&:size)) %>, <%= assets.count(&:unused?) %> not used</p>
+    <ul class="grid" style="margin-top: 1rem">
+      <% assets.each do |asset| %>
+        <li>
+          <a class="thumb" href="<%= asset.url %>" aria-label="Open <%= asset.source %>">
+            <% if asset.image? %><img src="<%= asset.url %>" alt="" loading="lazy"><% else %><%= File.extname(asset.source).delete_prefix(".").upcase %><% end %>
+          </a>
+          <div class="info">
+            <p class="file"><%= asset.source %></p>
+            <p class="soft"><%= size(asset.size) %>
+              <% if asset.large? %><span class="tag bad">Large</span><% end %>
+              <% if asset.unused? %><span class="tag bad">Not used</span><% end %>
+            </p>
+            <% asset.uses.each do |source| %><p class="soft">Used in <%= source.delete_prefix("content/") %></p><% end %>
+            <% if asset.for_posts? %><button type="button" data-copy="<%= asset.markdown %>">Copy Markdown</button><% end %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  </main>
+<% end %>
+</div>
+<script>
+  document.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-copy]");
+    if (!button) return;
+    await navigator.clipboard.writeText(button.dataset.copy);
+    button.textContent = "Copied";
+    setTimeout(() => (button.textContent = "Copy Markdown"), 1500);
+  });
+</script>
+</body>
+</html>

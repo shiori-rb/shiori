@@ -83,7 +83,7 @@ module Shiori
 
       require_relative "server"
       Server.new(@directory, host: "127.0.0.1", port: 4000, **options, out: @out, err: @err)
-            .run { |url| @out.puts "Serving #{url} (press Ctrl-C to stop)" }
+            .run { |url| @out.puts "Serving #{url} (press Ctrl-C to stop)", "Dashboard: #{url}#{Dashboard::PATH[1..]}" }
     rescue Interrupt
       @out.puts
     end

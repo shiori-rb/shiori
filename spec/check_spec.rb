@@ -16,7 +16,7 @@ RSpec.describe Shiori::Check do
     }
   end
 
-  def check(extra = {}) = in_site(files.merge(extra)) { |root| described_class.call(root) }
+  def check(extra = {}) = in_site(files.merge(extra)) { |root| described_class.call(root).map(&:to_s) }
 
   def post(body, front_matter = "description: D")
     { "content/posts/hi.md" => "---\ntitle: Hi\ndate: 2026-01-01\n#{front_matter}\n---\n#{body}" }

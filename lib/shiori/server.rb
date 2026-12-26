@@ -3,6 +3,7 @@
 require "listen"
 require "pathname"
 require "puma"
+require_relative "dashboard"
 require_relative "static_app"
 
 module Shiori
@@ -25,7 +26,7 @@ module Shiori
     # Blocks until interrupted. Yields the URL once the server is ready.
     def run
       Config.load(@root)
-      puma = Puma::Server.new(@app, nil, min_threads: 0, max_threads: 5)
+      puma = Puma::Server.new(Dashboard.new(@app, @root, drafts: @drafts), nil, min_threads: 0, max_threads: 5)
       port = puma.add_tcp_listener(@host, @port).addr[1]
       # Listening starts before the first build, so no change is missed. Native
       # file events start late on macOS and lose the first changes; polling does not.

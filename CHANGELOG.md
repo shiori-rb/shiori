@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `serve` has a read-only dashboard at `/_shiori/`.
 - `check` finds broken links and missing texts.
 - `feed.xml`, an Atom feed, for sites with a `url`.
 - A search page in the example site.

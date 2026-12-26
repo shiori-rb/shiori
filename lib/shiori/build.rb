@@ -2,6 +2,7 @@
 
 require "fileutils"
 require "pathname"
+require "tmpdir"
 
 module Shiori
   # Generates the complete site. Every build starts from scratch.
@@ -11,6 +12,14 @@ module Shiori
 
     # Returns the Output that was published.
     def self.call(root, drafts: false) = new(root, drafts:).call
+
+    # Builds in a temporary directory, with drafts. Yields it and the Site.
+    def self.temporary(root)
+      Dir.mktmpdir("shiori-") do |directory|
+        stage = Pathname(directory)
+        yield stage, new(root, drafts: true).generate(stage)
+      end
+    end
 
     def initialize(root, drafts: false)
       @root = Pathname(root).realpath

@@ -40,6 +40,7 @@ RSpec.describe "shiori serve" do
       serve(root) do |url, output, process|
         page = URI.join(url, "/hello-shiori/")
         expect(Net::HTTP.get(page)).to include("Hello, Shiori")
+        expect(Net::HTTP.get(URI.join(url, "/_shiori/"))).to include("No problems found", "content/pages/about.md")
 
         post.write(original.sub("Hello, Shiori", "Changed title"))
         wait_for(output, /Built in/)
