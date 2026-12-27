@@ -1,0 +1,6 @@
+# The project page, published at https://shiori-rb.github.io/shiori/.
+# site.url is left out because Shiori only knows sites at the root of a domain,
+# so the layout uses relative links and writes the complete addresses itself.
+site:
+  title: Shiori
+  description: A small static site generator for Ruby developers. Markdown, ERB, and Tailwind CSS in, plain HTML out. No Node.js, no database.

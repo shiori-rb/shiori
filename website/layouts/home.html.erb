@@ -1,0 +1,132 @@
+<%# The first screen is the symbol: a ruby page with a bookmark cut from the top. %>
+<header class="band relative flex min-h-[min(100svh,54rem)] flex-col bg-ruby text-washi">
+  <svg aria-hidden="true" viewBox="0 0 26 84" class="absolute top-0 right-[max(1.5rem,calc((100%-72rem)/2))] h-60 w-auto fill-washi sm:h-[62%] lg:h-[78%] dark:fill-sumi">
+    <path d="M0 0H26V84L0 70Z"/>
+    <circle cx="13" cy="16" r="5.5" class="fill-ruby"/>
+  </svg>
+
+  <div class="pt-8 sm:pt-10">
+    <p class="font-serif text-4xl leading-none sm:text-5xl">shior<span class="ml-[0.025em]">i</span>.</p>
+  </div>
+
+  <div class="mt-auto max-w-[44rem] pt-52 pb-14 sm:pt-32 sm:pr-40 sm:pb-20 lg:pr-0">
+    <h1 class="font-serif text-[clamp(2.75rem,7vw,5.5rem)] leading-[1.02] tracking-tight">Static by nature.<br>Ruby by heart.</h1>
+    <p class="mt-8 max-w-[34rem] text-xl leading-relaxed">A small static site generator for Ruby developers. Markdown, ERB, and Tailwind CSS go in, plain HTML comes out. No Node.js, no database.</p>
+    <p class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+      <a href="#try" class="bg-washi px-6 py-3 font-semibold text-ruby hover:bg-white">Try it</a>
+      <a href="https://github.com/shiori-rb/shiori" class="py-3 font-semibold underline underline-offset-4 hover:decoration-2">Source on GitHub</a>
+    </p>
+  </div>
+</header>
+
+<main id="content">
+  <section class="band py-24 sm:py-36">
+    <h2 class="heading max-w-[22ch]">Write a file. Get a page.</h2>
+    <div class="mt-14 grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+      <figure class="min-w-0">
+        <pre tabindex="0" class="code-block">---
+title: How many pages do I need?
+date: 2026-05-11
+---
+
+Every folded sheet gives you four pages.
+That is the whole trick, but I still get
+it wrong when I am holding scissors, so I
+wrote it down:
+
+```ruby
+def sheets_for(pages)
+  (pages / 4.0).ceil
+end
+
+sheets_for(30) # => 8
+```</pre>
+        <figcaption class="mt-4 text-base text-stone dark:text-stone-light">A Markdown file in <code class="font-mono text-[0.9em]">content/posts/</code></figcaption>
+      </figure>
+      <figure class="min-w-0">
+        <img src="assets/images/post.webp" width="1400" height="1105" alt="The same post as a web page, with its title, date, text, and code" class="h-auto w-full border border-stone/30">
+        <figcaption class="mt-4 text-base text-stone dark:text-stone-light">The page, with the templates every new site starts with</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band pb-24 sm:pb-36">
+    <h2 class="heading max-w-[22ch]">Templates are just Ruby.</h2>
+    <div class="mt-14 grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+      <pre tabindex="0" class="code-block min-w-0">&lt;ul class="space-y-10"&gt;
+  &lt;% site.posts.each do |post| %&gt;
+    &lt;li&gt;
+      &lt;a href="&lt;%= post.url %&gt;"&gt;
+        &lt;%= post.title %&gt;
+      &lt;/a&gt;
+      &lt;%= long_date(post.date) %&gt;
+    &lt;/li&gt;
+  &lt;% end %&gt;
+&lt;/ul&gt;</pre>
+      <div class="max-w-[34rem] space-y-6">
+        <p>There is no template language to learn. Layouts and partials are ERB, and your own methods go in <code class="font-mono text-[0.9em]">helpers/</code>. Here, <code class="font-mono text-[0.9em]">long_date</code> is one of them.</p>
+        <p>Text is escaped unless you say otherwise. Tailwind CSS comes with the gem, so its classes work without installing anything else.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-ruby text-washi">
+    <div class="band py-24 sm:py-36">
+      <h2 class="heading max-w-[22ch]">See the whole site while you write.</h2>
+      <p class="mt-6 max-w-[38rem]"><code class="font-mono text-[0.9em]">shiori serve</code> rebuilds on every change. Its dashboard lists each post, page, and asset, with the broken links and missing descriptions it finds. It stays on your computer and is never published.</p>
+      <img src="assets/images/dashboard.webp" width="1800" height="761" alt="The dashboard of an example site, listing five posts with their dates" loading="lazy" class="mt-14 h-auto w-full">
+    </div>
+  </section>
+
+  <section class="band py-24 sm:py-36">
+    <h2 class="heading max-w-[22ch]">What a site needs, already there.</h2>
+    <dl class="mt-14 grid gap-x-14 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      <% {
+        "Link previews" => "Canonical addresses, Open Graph tags, and structured data, from one helper.",
+        "Feed and sitemap" => "An Atom feed with the full text of your posts, and a list of pages for search engines.",
+        "Redirects" => "Name a page's old addresses in its front matter. Cloudflare and Netlify read the result.",
+        "Drafts" => "Hidden from builds until you are ready, and one option away when you want to see them.",
+        "Your URLs" => "Choose the format of post addresses, so an old site can keep the ones it has.",
+        "Safe builds" => "A build that fails never damages the last good one."
+      }.each do |name, text| %>
+        <div>
+          <dt class="font-serif text-2xl"><%= name %></dt>
+          <dd class="mt-2 text-stone dark:text-stone-light"><%= text %></dd>
+        </div>
+      <% end %>
+    </dl>
+  </section>
+
+  <section id="try" class="band pb-24 sm:pb-36">
+    <h2 class="heading max-w-[22ch]">Try it.</h2>
+    <div class="mt-14 grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+      <pre tabindex="0" class="code-block min-w-0">git clone https://github.com/shiori-rb/shiori.git
+cd shiori
+gem build shiori.gemspec
+gem install ./shiori-*.gem
+
+cd ..
+shiori new my-website
+cd my-website
+shiori serve</pre>
+      <div class="max-w-[34rem] space-y-6">
+        <p>You need Ruby 3.4 or newer. Then open <code class="font-mono text-[0.9em]">127.0.0.1:4000</code> and start writing. When you are done, <code class="font-mono text-[0.9em]">shiori build</code> puts the site in <code class="font-mono text-[0.9em]">dist/</code>, ready for any host.</p>
+        <p>Shiori is an early prototype. It is not on RubyGems yet, and it does not support multiple languages or image processing.</p>
+        <p><a href="https://github.com/shiori-rb/shiori#readme" class="font-semibold text-ruby underline underline-offset-4 hover:decoration-2 dark:text-ruby-light">Read the documentation</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band grid items-center gap-10 border-t border-stone/30 py-24 sm:grid-cols-[auto_1fr] sm:gap-20 sm:py-32">
+    <p lang="ja" class="font-japanese text-[8rem] leading-none text-ruby sm:text-[12rem] dark:text-ruby-light">栞</p>
+    <div class="max-w-[34rem]">
+      <h2 class="heading">A bookmark.</h2>
+      <p class="mt-6"><em>Shiori</em> is Japanese for the slip of paper that keeps your place in a book. It is simple, it does one job, and it stays out of the way of the reading.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="band flex flex-wrap items-center justify-between gap-x-10 gap-y-6 bg-ruby py-12 text-base text-washi">
+  <%= partial "symbol" %>
+  <p>Free and open source, under the <a href="https://github.com/shiori-rb/shiori/blob/main/LICENSE" class="underline underline-offset-4">MIT license</a>. This page is <a href="https://github.com/shiori-rb/shiori/tree/main/website" class="underline underline-offset-4">built with Shiori</a>.</p>
+</footer>

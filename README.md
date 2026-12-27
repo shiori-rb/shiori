@@ -3,6 +3,8 @@
 A small static site generator for Ruby developers. It turns Markdown, ERB, and
 Tailwind CSS into static HTML that any host can serve. No Node.js, no database.
 
+See what it does at <https://shiori-rb.github.io/shiori/>.
+
 Shiori is an early prototype. It builds posts, pages, and a home page. It does
 not support multiple languages or image processing yet.
 
@@ -194,6 +196,8 @@ bundle exec rubocop
 
 Run the example with `cd examples/paper-notes` and
 `BUNDLE_GEMFILE=../../Gemfile bundle exec ruby ../../exe/shiori serve`.
+
+The project page is in `website/`, and is published on every push that changes it.
 
 Until version 1.0, work happens on `main`, with single-line
 [Conventional Commits](https://www.conventionalcommits.org/).

@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: Fraunces, "Iowan Old Style", Palatino, Georgia, serif;
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --font-japanese: "Noto Serif JP", "Hiragino Mincho ProN", serif;
+  --color-washi: #f6f2e9;
+  --color-sumi: #252422;
+  --color-sumi-light: #32302d;
+  --color-stone: #5f5a52;
+  --color-stone-light: #b0a89b;
+  --color-ruby: #a42639;
+  --color-ruby-light: #e8788c;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* The page gutter and the widest line of content. */
+@utility band {
+  padding-inline: max(1.5rem, calc((100% - 72rem) / 2));
+}
+
+@utility heading {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+@utility code-block {
+  overflow-x: auto;
+  background: var(--color-sumi);
+  color: var(--color-washi);
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-size: 0.875rem;
+  line-height: 1.75;
+  padding: 1.5rem;
+
+  @variant dark {
+    background: var(--color-sumi-light);
+  }
+}
