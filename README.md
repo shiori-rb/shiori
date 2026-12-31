@@ -32,17 +32,25 @@ With asdf, `shiori` runs only where a Ruby version is set. Add a
 | Command | What it does |
 |---|---|
 | `shiori new PATH` | Creates a site |
-| `shiori post new "TITLE"` | Creates a post dated today, in a folder for the year |
+| `shiori post new "TITLE"` | Creates a draft post, in a folder for the year |
 | `shiori page new "TITLE"` | Creates a page in `content/pages/` |
-| `shiori serve` | Previews the site and rebuilds it on every change. Reload the page to see it |
-| `shiori build` | Generates the site in `dist/` |
-| `shiori check` | Lists broken internal links, long titles, missing or long descriptions, and images without alt text |
+| `shiori serve` | Previews the site, with drafts. The page reloads on every change, and shows any error |
+| `shiori publish NAME` | Takes a draft out of draft and dates a post today |
+| `shiori build` | Generates the site in `dist/`, without drafts |
+| `shiori check` | Lists broken internal links, missing texts, and images without alt text. Suggests shorter titles and descriptions |
 
-`serve` and `build` accept `--drafts`. New posts and pages take their file name,
-and so their URL, from the title. Use `--slug` to choose another one.
+New posts and pages take their file name, and so their URL, from the title. Use
+`--slug` to choose another one.
+
+Posts start with `draft: true`, so an unfinished text never goes online by
+accident. `serve` shows drafts and never writes to `dist/`. When a post is ready,
+`shiori publish my-first-post` removes that line; the post goes online the next
+time you deploy the site. `serve --no-drafts` previews the site as published, and
+`build --drafts` includes drafts.
 
 `check` also reads drafts, so you can run it before publishing. It changes
 nothing, does not visit other sites, and exits with status 1 if it finds problems.
+Suggestions do not count as problems.
 
 ## A site
 
@@ -70,6 +78,12 @@ date: 2026-12-25
 ---
 
 Hello!
+```
+
+An image alone in its paragraph can have a caption, written as its title:
+
+```markdown
+![A booklet on a desk](/images/booklet.jpg "The first one I sewed")
 ```
 
 Folders in `content/posts/` only organize your files. They can have any name, and
@@ -117,10 +131,10 @@ If `public/` has its own `sitemap.xml`, Shiori uses that one.
 
 ### Dashboard
 
-While `shiori serve` runs, <http://127.0.0.1:4000/_shiori/> shows the site in
-numbers and the problems that `shiori check` finds. From there you can open each
-post, page, and draft, to see its length, links, and problems, and every asset,
-with its size and where it is used. The dashboard only reads the site, is never
+While `shiori serve` runs, <http://127.0.0.1:4000/_shiori/> starts with
+your drafts and what each one still needs, followed by anything to fix on the
+site. From there you can open each post, page, and draft, to see its length,
+links, and problems, and every asset, with its size and where it is used. The dashboard only reads the site, is never
 published, and opens only on your own computer. "Help" lists the main commands.
 
 ### Feed

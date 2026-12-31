@@ -10,10 +10,20 @@ module Shiori
     TEXT = %r{\Atext/|javascript|json|xml}
 
     # The latest Output, or nil before the first one exists.
-    attr_accessor :output
+    attr_reader :output
 
-    # Shown while there is no version of the site to serve.
+    # Changes with every build that works.
+    attr_reader :version
+
+    # Why the latest build failed, or nil. It is the page shown while there is no
+    # version of the site to serve.
     attr_accessor :failure
+
+    def output=(output)
+      @output = output
+      @failure = nil
+      @version = Process.clock_gettime(Process::CLOCK_REALTIME, :microsecond)
+    end
 
     def call(env)
       method = env["REQUEST_METHOD"]
@@ -61,7 +71,11 @@ module Shiori
       custom.file? ? serve(404, custom) : respond(404, "Not found")
     end
 
-    def unavailable = respond(503, failure || "The site has not been built yet")
+    def unavailable
+      message = Rack::Utils.escape_html(failure || "The site has not been built yet")
+      html = "<!DOCTYPE html>\n<title>Shiori</title>\n<pre data-shiori-error>#{message}</pre>\n"
+      [503, HEADERS.merge("content-type" => "text/html; charset=utf-8"), [html]]
+    end
 
     def serve(status, file)
       type = Rack::Mime.mime_type(file.extname.downcase, "application/octet-stream")

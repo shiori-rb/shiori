@@ -6,13 +6,22 @@ RSpec.describe Shiori::NewDocument do
 
   let(:year) { Date.today.year }
 
-  it "creates a post dated today that the site can load" do
+  it "creates a draft dated today that the site can load" do
     in_new_site do |root|
       path = create(root, "My first post")
 
       expect(path).to eq("content/posts/#{year}/my-first-post.md")
-      expect(root.join(path).read).to eq("---\ntitle: \"My first post\"\ndate: #{Date.today.iso8601}\n---\n\n")
-      expect(Shiori::Document.load(root, path, :post)).to have_attributes(title: "My first post", date: Date.today)
+      expect(root.join(path).read).to eq(<<~MD)
+        ---
+        title: "My first post"
+        date: #{Date.today.iso8601}
+        description:
+        draft: true
+        ---
+
+      MD
+      expect(Shiori::Document.load(root, path, :post))
+        .to have_attributes(title: "My first post", date: Date.today, draft?: true, description: nil)
     end
   end
 
@@ -21,7 +30,7 @@ RSpec.describe Shiori::NewDocument do
       path = create(root, "About", kind: :page)
 
       expect(path).to eq("content/pages/about.md")
-      expect(root.join(path).read).to eq("---\ntitle: \"About\"\n---\n\n")
+      expect(root.join(path).read).to eq("---\ntitle: \"About\"\ndescription:\n---\n\n")
     end
   end
 

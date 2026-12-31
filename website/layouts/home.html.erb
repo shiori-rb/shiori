@@ -72,9 +72,9 @@ sheets_for(30) # => 8
 
   <section class="bg-ruby text-washi">
     <div class="band py-24 sm:py-36">
-      <h2 class="heading max-w-[22ch]">See the whole site while you write.</h2>
-      <p class="mt-6 max-w-[38rem]"><code class="font-mono text-[0.9em]">shiori serve</code> rebuilds on every change. Its dashboard lists each post, page, and asset, with the broken links and missing descriptions it finds. It stays on your computer and is never published.</p>
-      <img src="assets/images/dashboard.webp" width="1800" height="761" alt="The dashboard of an example site, listing five posts with their dates" loading="lazy" class="mt-14 h-auto w-full">
+      <h2 class="heading max-w-[22ch]">See it as you write it.</h2>
+      <p class="mt-6 max-w-[38rem]">Save the file, and the page in <code class="font-mono text-[0.9em]">shiori serve</code> changes with it. The dashboard keeps your drafts and tells you what each one still needs, from a description to a link that works. It stays on your computer and is never published.</p>
+      <img src="assets/images/dashboard.webp" width="1800" height="1060" alt="The dashboard of an example site: one draft needs a text and a description, and another is ready to publish" loading="lazy" class="mt-14 h-auto w-full">
     </div>
   </section>
 
@@ -85,7 +85,7 @@ sheets_for(30) # => 8
         "Link previews" => "Canonical addresses, Open Graph tags, and structured data, from one helper.",
         "Feed and sitemap" => "An Atom feed with the full text of your posts, and a list of pages for search engines.",
         "Redirects" => "Name a page's old addresses in its front matter. Cloudflare and Netlify read the result.",
-        "Drafts" => "Hidden from builds until you are ready, and one option away when you want to see them.",
+        "Drafts" => "Every new post starts as one. You see it in the preview, and nobody else does until you publish it.",
         "Your URLs" => "Choose the format of post addresses, so an old site can keep the ones it has.",
         "Safe builds" => "A build that fails never damages the last good one."
       }.each do |name, text| %>

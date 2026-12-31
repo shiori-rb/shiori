@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `post new` creates drafts, and `publish` takes them out of draft.
+- `serve` shows drafts, and no longer writes to `dist/`.
+- The preview reloads on every change and shows errors in the browser.
+- The dashboard starts with the drafts and what each one needs.
+- `check` separates suggestions, such as long titles, from problems.
+- An image with a title gets a caption.
+- New sites show their description and have a footer. Code has no backticks around it.
 - `content/pages/404.md` is published as `/404.html`, for missing addresses.
 - `serve` has a read-only dashboard at `/_shiori/`.
 - `check` finds broken links and missing texts.

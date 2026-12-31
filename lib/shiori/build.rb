@@ -10,8 +10,8 @@ module Shiori
     LAYOUT = "layouts/application.html.erb"
     HOME = "layouts/home.html.erb"
 
-    # Returns the Output that was published.
-    def self.call(root, drafts: false) = new(root, drafts:).call
+    # Returns the Output that was published: the site's own, unless another is given.
+    def self.call(root, drafts: false, output: nil) = new(root, drafts:).call(output)
 
     # Builds in a temporary directory, with drafts. Yields it and the Site.
     def self.temporary(root)
@@ -27,10 +27,10 @@ module Shiori
       @drafts = drafts
     end
 
-    def call
-      Output.new(@root, @config.destination).tap do |output|
-        output.publish { |stage| generate(stage) }
-      end
+    def call(output = nil)
+      output ||= Output.new(@root, @config.destination)
+      output.publish { |stage| generate(stage) }
+      output
     end
 
     # Fills an empty directory with the site and returns the Site.

@@ -40,10 +40,12 @@ module Shiori
 
     def directory = DIRECTORIES.fetch(@kind)
 
+    # Posts start as drafts, so an unfinished text is never published by accident.
     # A JSON string is also a valid YAML string, whatever the title has.
     def front_matter
       date = "date: #{Date.today.iso8601}\n" if @kind == :post
-      "---\ntitle: #{@title.to_json}\n#{date}---\n\n"
+      draft = "draft: true\n" if @kind == :post
+      "---\ntitle: #{@title.to_json}\n#{date}description:\n#{draft}---\n\n"
     end
 
     # "Olá, Mundo!" becomes "ola-mundo".

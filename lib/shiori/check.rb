@@ -5,7 +5,9 @@ module Shiori
   # that search engines and screen readers need. Drafts are included.
   class Check
     # The source is a file, or "layouts" when the layouts and partials cause it.
-    Problem = Data.define(:source, :message) do
+    # A suggestion can stay as it is: the site works without following it.
+    Problem = Data.define(:source, :message, :suggestion) do
+      def initialize(source:, message:, suggestion: false) = super
       def to_s = "#{source}: #{message}"
     end
 
@@ -37,17 +39,24 @@ module Shiori
 
     def check_document(document)
       html = document.html.to_s
-      messages = check_texts(document) + check_images(html) + broken_links(html, document.url)
+      messages = missing_texts(document) + check_images(html) + broken_links(html, document.url)
       messages += draft_links(html, document.url) unless document.draft?
-      messages.map { |message| Problem.new(document.source, message) }
+      messages.map { |message| Problem.new(document.source, message) } +
+        long_texts(document).map { |message| Problem.new(document.source, message, true) }
     end
 
-    def check_texts(document)
-      description = document.description.to_s.strip
+    # Pages can have all of their content in a layout.
+    def missing_texts(document)
+      [
+        ("text is missing" if document.post? && document.html.to_s.strip.empty?),
+        ("description is missing" if document.description.to_s.strip.empty?)
+      ].compact
+    end
+
+    def long_texts(document)
       [
         too_long("title", document.title, TITLE_LIMIT),
-        ("description is missing" if description.empty?),
-        too_long("description", description, DESCRIPTION_LIMIT)
+        too_long("description", document.description.to_s.strip, DESCRIPTION_LIMIT)
       ].compact
     end
 

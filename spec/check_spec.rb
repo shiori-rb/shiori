@@ -54,8 +54,9 @@ RSpec.describe Shiori::Check do
   end
 
   it "finds missing and long texts" do
-    expect(check(post("", "description: ''"))).to eq(["content/posts/hi.md: description is missing"])
-    expect(check(post("", "description: #{'d' * 161}")).first).to include("description has 161 characters")
+    expect(check(post("", "description: ''")))
+      .to eq(["content/posts/hi.md: text is missing", "content/posts/hi.md: description is missing"])
+    expect(check(post("a", "description: #{'d' * 161}")).first).to include("description has 161 characters")
     expect(check("content/pages/b.md" => "---\ntitle: #{'t' * 61}\ndescription: D\n---\n").first)
       .to include("title has 61 characters")
   end
@@ -83,6 +84,13 @@ RSpec.describe Shiori::Check do
       in_site(files.merge(post("[a](/gone/)"))) do |root|
         expect(run(root)).to eq(1)
         expect(out.string).to eq("content/posts/hi.md: /gone/ is not in the site\n1 problem found\n")
+      end
+    end
+
+    it "succeeds with only suggestions" do
+      in_site(files.merge(post("a", "description: #{'d' * 161}"))) do |root|
+        expect(run(root)).to eq(0)
+        expect(out.string).to include("(suggestion)\n0 problems and 1 suggestion found\n")
       end
     end
 

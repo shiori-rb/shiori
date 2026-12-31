@@ -1,22 +1,42 @@
-<div class="metrics">
-  <a href="/_shiori/posts/"><b><%= site.posts.count { |post| !post.draft? } %></b> Published posts</a>
-  <a href="/_shiori/posts/"><b><%= site.posts.count(&:draft?) %></b> Draft posts</a>
-  <a href="/_shiori/pages/"><b><%= pages.size %></b> Pages</a>
-  <a href="/_shiori/assets/"><b><%= assets.size %></b> Assets, <%= size(assets.sum(&:size)) %></a>
-  <a href="#checks"><b<% if problems.any? %> class="bad"<% end %>><%= problems.size %></b> <%= problems.one? ? "Problem" : "Problems" %></a>
-</div>
-
-<h2 id="checks">Checks</h2>
-<% if problems.empty? %>
-  <p>No problems found.</p>
+<% drafts, published = documents.partition(&:draft?) %>
+<% to_fix, suggestions = problems.reject { |problem| drafts.any? { |draft| draft.source == problem.source } }.partition { |problem| !problem.suggestion } %>
+<h1><%= drafts.any? ? "#{count(drafts.size, "draft")} in progress" : "No drafts in progress" %></h1>
+<% if drafts.empty? %>
+  <p class="command"><span>Start one:</span> <code><%= command %> post new "My title"</code> <button type="button" data-copy='<%= command %> post new "My title"'>Copy</button></p>
 <% else %>
-  <ul class="list">
-    <% problems.group_by(&:source).each do |source, found| %>
+  <ul class="drafts">
+    <% drafts.each do |draft| %>
+      <% missing = problems_in(draft).reject(&:suggestion) %>
       <li>
-        <% document = documents.find { |item| item.source == source } %>
-        <% if document %><a class="title" href="<%= path_to(document) %>"><%= document.title %></a><% else %><span class="title">Layouts and partials</span><% end %>
-        <% found.each do |problem| %><p><%= problem.message %></p><% end %>
+        <a class="title" href="<%= path_to(draft) %>"><%= draft.title %></a>
+        <% if missing.any? %>
+          <p>To do before publishing:</p>
+          <ul class="todo"><% missing.each do |problem| %><li><%= problem.message %></li><% end %></ul>
+        <% else %>
+          <p>Ready to publish.</p>
+          <p class="command"><code><%= command %> publish <%= draft.slug %></code> <button type="button" data-copy="<%= command %> publish <%= draft.slug %>">Copy</button></p>
+        <% end %>
       </li>
     <% end %>
   </ul>
+<% end %>
+
+<% if to_fix.any? %>
+  <h2 class="bad">To fix on the site</h2>
+  <%== render("problems", list: to_fix) %>
+<% end %>
+
+<h2>The site</h2>
+<p>
+  <a href="/_shiori/posts/"><%= count(published.count(&:post?), "published post") %></a>,
+  <a href="/_shiori/pages/"><%= count(published.count { |item| !item.post? }, "page") %></a>, and
+  <a href="/_shiori/assets/"><%= count(assets.size, "asset") %></a> (<%= size(assets.sum(&:size)) %>).
+  <% if to_fix.empty? %>Nothing to fix.<% end %>
+</p>
+
+<% if suggestions.any? %>
+  <details>
+    <summary><%= count(suggestions.size, "suggestion") %></summary>
+    <%== render("problems", list: suggestions) %>
+  </details>
 <% end %>

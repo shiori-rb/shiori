@@ -3,7 +3,7 @@
 <p class="file"><%= document.source %></p>
 <p class="soft">
   <% if document.date %><%= document.date.iso8601 %> · <% end %>
-  <% if previewed?(document) %><a href="<%= document.url %>">Open the preview</a><% else %>To preview this draft, start the server with <code>--drafts</code><% end %>
+  <% if previewed?(document) %><a href="<%= document.url %>">Open the preview</a><% else %>To preview this draft, start the server without <code>--no-drafts</code><% end %>
 </p>
 
 <div class="metrics">
@@ -18,8 +18,9 @@
 <h2>Checks</h2>
 <% if problems_in(document).empty? %>
   <p>No problems found.</p>
+  <% if document.draft? %><p class="command"><code><%= command %> publish <%= document.slug %></code> <button type="button" data-copy="<%= command %> publish <%= document.slug %>">Copy</button></p><% end %>
 <% else %>
-  <ul class="list"><% problems_in(document).each do |problem| %><li class="bad"><%= problem.message %></li><% end %></ul>
+  <ul class="list"><% problems_in(document).each do |problem| %><li<% unless problem.suggestion || document.draft? %> class="bad"<% end %>><%= problem.message %></li><% end %></ul>
 <% end %>
 
 <h2>Description</h2>

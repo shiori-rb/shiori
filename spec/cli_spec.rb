@@ -49,7 +49,14 @@ RSpec.describe Shiori::CLI do
       expect(run("post", "new", "My first post", directory: site)).to eq(0)
       expect(run("page", "new", "Contact", "--slug", "hi", directory: site)).to eq(0)
       expect(out.string).to include("/#{Date.today.year}/my-first-post.md", "Created content/pages/hi.md")
+
       expect(run("build", directory: site)).to eq(0), err.string
+      expect(site.join("dist/hi/index.html")).to exist
+      expect(site.join("dist/my-first-post")).not_to exist
+
+      expect(run("publish", "my-first-post", directory: site)).to eq(0), err.string
+      expect(out.string).to include("my-first-post.md: text is missing", "my-first-post.md is no longer a draft")
+      run("build", directory: site)
       expect(site.join("dist/my-first-post/index.html")).to exist
     end
   end
@@ -69,7 +76,7 @@ RSpec.describe Shiori::CLI do
   end
 
   [["deploy"], ["new"], %w[new a b], %w[build extra], %w[build --nope], %w[serve --port abc],
-   %w[post], %w[post new], %w[post old Title], %w[page new Two words]].each do |arguments|
+   %w[post], %w[post new], %w[post old Title], %w[page new Two words], %w[publish], %w[publish a b]].each do |arguments|
     it "rejects #{arguments.inspect}" do
       expect(run(*arguments)).to eq(1)
       expect(err.string).to start_with("shiori: ")

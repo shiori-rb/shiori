@@ -66,8 +66,8 @@ RSpec.describe Shiori::StaticApp do
   end
 
   it "explains why there is nothing to serve" do
-    app = described_class.new.tap { |a| a.failure = "Build failed: oops" }
+    app = described_class.new.tap { |a| a.failure = "Build failed: <oops>" }
 
-    expect(Rack::MockRequest.new(app).get("/")).to have_attributes(status: 503, body: "Build failed: oops\n")
+    expect(Rack::MockRequest.new(app).get("/")).to have_attributes(status: 503, body: /Build failed: &lt;oops&gt;/)
   end
 end

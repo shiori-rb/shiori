@@ -36,12 +36,28 @@ RSpec.describe Shiori::Dashboard do
     end
   end
 
-  it "starts with the numbers and the problems" do
+  it "starts with the drafts and what they need" do
     body = get.body
 
-    expect(body).to include("Tom &amp; Jerry", "<b>1</b> Published posts", "<b>1</b> Draft posts", "<b>0</b> Pages")
+    expect(body).to include("Tom &amp; Jerry", "1 draft in progress", "text is missing", "description is missing")
+    expect(body).to include("1 published post<", "0 pages<").and(not_include("publish wip"))
     expect(body).to include('href="/_shiori/content/posts/hi.md">&lt;b&gt;Hi</a>', "/gone/ is not in the site")
     expect(body).not_to include('class="grid"')
+  end
+
+  it "gives the command to publish a draft that is ready" do
+    files["content/posts/wip.md"] = "---\ntitle: Work\ndate: 2026-01-02\ndescription: D\ndraft: true\n---\nText\n"
+
+    expect(get.body).to include("Ready to publish", 'data-copy="shiori publish wip"')
+    expect(get("/_shiori/content/posts/wip.md").body).to include('data-copy="shiori publish wip"')
+  end
+
+  it "keeps suggestions apart from problems" do
+    files["content/posts/hi.md"] = "---\ntitle: #{'t' * 61}\ndate: 2026-01-01\ndescription: D\n---\nText\n"
+    files.delete("content/posts/wip.md")
+
+    expect(get.body).to include("No drafts in progress", "Nothing to fix", "<summary>1 suggestion</summary>")
+    expect(get("/_shiori/posts/").body).not_to include("1 problem")
   end
 
   it "lists posts with links to their own pages" do

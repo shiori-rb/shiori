@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "json"
 require "net/http"
 require "open3"
 require "rbconfig"
@@ -31,6 +32,20 @@ RSpec.describe "shiori serve" do
     raise "timed out waiting for #{pattern.inspect}:\n#{seen}"
   end
 
+  def status(url) = JSON.parse(Net::HTTP.get(URI.join(url, "/_shiori/status")))
+
+  it "shows drafts without writing to the directory that gets published" do
+    in_site do |root|
+      Shiori::Scaffold.create(root)
+      Shiori::NewDocument.create(root, :post, "Work in progress")
+
+      serve(root) do |url|
+        expect(Net::HTTP.get(url)).to include("Work in progress")
+        expect(root.join("dist")).not_to exist
+      end
+    end
+  end
+
   it "rebuilds on changes, keeps the last good build on errors, and stops cleanly" do
     in_site do |root|
       Shiori::Scaffold.create(root)
@@ -40,7 +55,9 @@ RSpec.describe "shiori serve" do
       serve(root) do |url, output, process|
         page = URI.join(url, "/hello-shiori/")
         expect(Net::HTTP.get(page)).to include("Hello, Shiori")
-        expect(Net::HTTP.get(URI.join(url, "/_shiori/"))).to include("No problems found")
+        expect(Net::HTTP.get(URI.join(url, "/_shiori/"))).to include("Nothing to fix")
+
+        expect(status(url)).to include("error" => nil)
 
         post.write(original.sub("Hello, Shiori", "Changed title"))
         wait_for(output, /Built in/)
@@ -48,11 +65,13 @@ RSpec.describe "shiori serve" do
 
         post.write("no front matter")
         wait_for(output, %r{Build failed: content/posts/2026/hello-shiori.md})
+        expect(status(url)["error"]).to include("front matter")
         expect(Net::HTTP.get(page)).to include("Changed title")
 
         post.write(original)
         wait_for(output, /Built in/)
         expect(Net::HTTP.get(page)).to include("Hello, Shiori")
+        expect(status(url)["error"]).to be_nil
 
         root.join("helpers/date_helper.rb").write("module DateHelper\n  def long_date(_) = 'someday'\nend\n")
         wait_for(output, /Built in/)

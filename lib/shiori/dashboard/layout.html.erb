@@ -30,6 +30,11 @@
   .title { font-weight: 600; } .soft { color: var(--soft); font-size: .875rem; }
   .tag { font-size: .75rem; font-weight: 600; border: 1px solid currentColor; border-radius: 99px; padding: 0 .5rem; margin-left: .375rem; }
   .bad { color: var(--ruby); }
+  .drafts { display: grid; gap: 1rem; margin-top: 1.5rem; }
+  .drafts > li { background: var(--card); border: 1px solid var(--rule); border-radius: .5rem; padding: 1.25rem 1.5rem; }
+  .drafts .title { font-size: 1.25rem; } .todo { list-style: disc; padding-left: 1.25rem; }
+  .command { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-top: .5rem; } .command code { font-size: .9375rem; }
+  details { margin-top: 1.5rem; } summary { cursor: pointer; margin-bottom: .75rem; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; }
   .grid li { background: var(--card); border: 1px solid var(--rule); border-radius: .5rem; overflow: hidden; display: flex; flex-direction: column; }
   .thumb { display: grid; place-items: center; height: 9rem; background: #fff; color: #6b645a; border-bottom: 1px solid var(--rule); }

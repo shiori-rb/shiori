@@ -7,7 +7,8 @@
         <span>
           <a class="title" href="<%= path_to(document) %>"><%= document.title %></a>
           <% if document.draft? %><span class="tag soft">Draft</span><% end %>
-          <% if problems_in(document).any? %><span class="tag bad"><%= count(problems_in(document).size, "problem") %></span><% end %>
+          <% found = problems_in(document).reject(&:suggestion) %>
+          <% if found.any? && !document.draft? %><span class="tag bad"><%= count(found.size, "problem") %></span><% end %>
         </span>
         <% if document.date %><time class="soft" datetime="<%= document.date.iso8601 %>"><%= document.date.iso8601 %></time><% end %>
       </div>

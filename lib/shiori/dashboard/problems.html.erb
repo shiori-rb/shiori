@@ -1,0 +1,9 @@
+<ul class="list">
+  <% list.group_by(&:source).each do |source, found| %>
+    <li>
+      <% document = documents.find { |item| item.source == source } %>
+      <% if document %><a class="title" href="<%= path_to(document) %>"><%= document.title %></a><% else %><span class="title">Layouts and partials</span><% end %>
+      <% found.each do |problem| %><p><%= problem.message %></p><% end %>
+    </li>
+  <% end %>
+</ul>
