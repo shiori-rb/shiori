@@ -15,6 +15,9 @@ module Shiori
       extension: { autolink: true, footnotes: true, strikethrough: true, table: true, tasklist: true }
     }.freeze
 
+    # An image alone in its paragraph, with a title: ![Alt](/a.jpg "Caption").
+    CAPTIONED = %r{<p>(?<image><img [^>]*?) title="(?<caption>[^"]*)" /></p>}
+
     attr_reader :source, :kind, :title, :date, :slug, :description, :layout, :redirect_from, :image
 
     def self.load(root, source, kind, **)
@@ -44,7 +47,10 @@ module Shiori
     end
 
     def html
-      @html ||= SafeHTML.new(Commonmarker.to_html(@body, options: MARKDOWN, plugins: { syntax_highlighter: nil }))
+      @html ||= begin
+        html = Commonmarker.to_html(@body, options: MARKDOWN, plugins: { syntax_highlighter: nil })
+        SafeHTML.new(html.gsub(CAPTIONED, '<figure>\k<image> /><figcaption>\k<caption></figcaption></figure>'))
+      end
     end
 
     private

@@ -1,6 +1,23 @@
 # frozen_string_literal: true
 
 RSpec.describe Shiori::Document do
+  it "turns the title of an image into a caption" do
+    text = <<~MD
+      ---
+      title: T
+      ---
+      ![A <b>](/a.jpg 'Tom & "Jerry"')
+
+      In text ![B](/b.jpg "b")
+
+      ![C](/c.jpg)
+    MD
+    html = described_class.new(source: "a.md", kind: :page, text:).html.to_s
+
+    expect(html).to include("<figcaption>Tom &amp; &quot;Jerry&quot;</figcaption></figure>", 'title="b" /></p>')
+    expect(html).to include('<figure><img src="/a.jpg"', '<p><img src="/c.jpg" alt="C" /></p>')
+  end
+
   def document(front_matter, body = "", kind: :post)
     described_class.new(source: "content/posts/hello.md", kind:, text: "---\n#{front_matter}\n---\n#{body}")
   end
