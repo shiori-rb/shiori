@@ -1,5 +1,8 @@
 <h1 class="sr-only"><%= site.title %></h1>
-<ul class="space-y-10">
+<% if site.description %>
+  <p class="font-serif text-2xl leading-snug text-balance text-stone sm:text-3xl dark:text-stone-light"><%= site.description %></p>
+<% end %>
+<ul class="mt-16 space-y-10">
   <% site.posts.each do |post| %>
     <li>
       <time datetime="<%= post.date.iso8601 %>" class="text-base text-stone dark:text-stone-light"><%= long_date(post.date) %></time>

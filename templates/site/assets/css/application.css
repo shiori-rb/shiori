@@ -42,4 +42,19 @@
   --tw-prose-invert-hr: var(--color-stone);
   --tw-prose-invert-th-borders: var(--color-stone);
   --tw-prose-invert-td-borders: var(--color-stone);
+
+  /* Quotation marks and backticks belong to the Markdown file, not to the page. */
+  & code::before,
+  & code::after,
+  & blockquote p::before,
+  & blockquote p::after {
+    content: none;
+  }
+
+  & :not(pre) > code {
+    padding: 0.125em 0.375em;
+    border-radius: 0.25em;
+    background: color-mix(in oklab, currentColor 9%, transparent);
+    font-weight: 500;
+  }
 }
