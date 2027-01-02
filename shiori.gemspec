@@ -11,7 +11,12 @@ Gem::Specification.new do |spec|
   spec.homepage = "https://github.com/shiori-rb/shiori"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.4"
-  spec.metadata["rubygems_mfa_required"] = "true"
+  spec.metadata = {
+    "changelog_uri" => "https://github.com/shiori-rb/shiori/blob/main/CHANGELOG.md",
+    "documentation_uri" => "https://github.com/shiori-rb/shiori/blob/main/docs/guide.md",
+    "rubygems_mfa_required" => "true",
+    "source_code_uri" => "https://github.com/shiori-rb/shiori"
+  }
 
   # FNM_DOTMATCH keeps the scaffold's .gitignore in the package.
   spec.files = Dir.chdir(__dir__) do

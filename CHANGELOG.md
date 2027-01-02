@@ -1,26 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 - 2027-01-02
 
-- `post new` creates drafts, and `publish` takes them out of draft.
-- `serve` shows drafts, and no longer writes to `dist/`.
+First release.
+
+- `new`, `build`, and `serve`, with Markdown, ERB layouts, and Tailwind CSS.
+- `post new` and `page new` create content files. Posts start as drafts, and
+  `publish` takes them out of draft.
 - The preview reloads on every change and shows errors in the browser.
-- The dashboard starts with the drafts and what each one needs.
-- `check` separates suggestions, such as long titles, from problems.
-- An image with a title gets a caption.
-- New sites show their description and have a footer. Code has no backticks around it.
-- `content/pages/404.md` is published as `/404.html`, for missing addresses.
-- `serve` has a read-only dashboard at `/_shiori/`.
-- `check` finds broken links and missing texts.
-- `feed.xml`, an Atom feed, for sites with a `url`.
-- A search page in the example site.
-- Larger text and a wider column in new sites.
-- `sitemap.xml`, for sites with a `url`.
-- `seo_tags` for search engines and link previews.
+- `check` finds broken links and missing texts, and suggests shorter titles.
+- A read-only dashboard at `/_shiori/` shows what each draft needs.
+- `seo_tags`, `sitemap.xml`, and an Atom feed.
 - Permanent redirects with `redirect_from` and `redirects`.
-- Posts can be organized in folders, and `post new` uses one per year.
-- `layout` in the front matter chooses the layout of a post or page.
-- `posts.permalink` sets the URL format of posts.
-- Ruby methods in `helpers/` are available in templates.
-- `post new` and `page new` create content files.
-- First vertical slice: `new`, `build`, and `serve`.
+- Custom post addresses with `posts.permalink`.
+- Ruby methods in `helpers/`, and a layout of its own for any post or page.
+- Image captions, and a page for missing addresses.
