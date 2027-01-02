@@ -17,6 +17,7 @@ jobs:
         include:
           - { os: ubuntu-latest, ruby: "3.4" }
           - { os: ubuntu-latest, ruby: "4.0.10" }
+          - { os: ubuntu-latest, ruby: "4.1.0" }
           - { os: macos-latest, ruby: "3.4" }
     runs-on: ${{ matrix.os }}
     steps:
