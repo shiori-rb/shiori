@@ -100,18 +100,13 @@ sheets_for(30) # => 8
   <section id="try" class="band pb-24 sm:pb-36">
     <h2 class="heading max-w-[22ch]">Try it.</h2>
     <div class="mt-14 grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
-      <pre tabindex="0" class="code-block min-w-0">git clone https://github.com/shiori-rb/shiori.git
-cd shiori
-gem build shiori.gemspec
-gem install ./shiori-*.gem
-
-cd ..
+      <pre tabindex="0" class="code-block min-w-0">gem install shiori
 shiori new my-website
 cd my-website
 shiori serve</pre>
       <div class="max-w-[34rem] space-y-6">
-        <p>You need Ruby 3.4 or newer. Then open <code class="font-mono text-[0.9em]">127.0.0.1:4000</code> and start writing. When you are done, <code class="font-mono text-[0.9em]">shiori build</code> puts the site in <code class="font-mono text-[0.9em]">dist/</code>, ready for any host.</p>
-        <p>Shiori is an early prototype. It is not on RubyGems yet, and it does not support multiple languages or image processing.</p>
+        <p>You need Ruby 3.4 or newer. Then open <code class="font-mono text-[0.9em]">127.0.0.1:4000</code> and start writing. When you are done, <code class="font-mono text-[0.9em]">shiori build</code> puts the site in <code class="font-mono text-[0.9em]">dist/</code>, ready for any host. The README shows <a href="https://github.com/shiori-rb/shiori#deploy" class="font-semibold text-ruby underline underline-offset-4 hover:decoration-2 dark:text-ruby-light">how to deploy it</a>.</p>
+        <p>Shiori is young. It does not support multiple languages or image processing yet.</p>
         <p><a href="https://github.com/shiori-rb/shiori#readme" class="font-semibold text-ruby underline underline-offset-4 hover:decoration-2 dark:text-ruby-light">Read the documentation</a></p>
       </div>
     </div>
